@@ -1,0 +1,10 @@
+{
+  "status": "error",
+  "baseline": null,
+  "candidate": null,
+  "rescan": null,
+  "error_code": "docker_unavailable",
+  "duration_ms": 3.87244999910763,
+  "base_sha256": "46f93d5f8414cc60f9a60e43df80bd16d52799dd9b9eb57d66a3c691e3fff0d8",
+  "candidate_sha256": "ef7ddf6aec0d04423ea2bd5af65c4bcc032d20f669d7410b3407e64f8d125180"
+}

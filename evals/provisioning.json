@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "benchmarks": [
+    {
+      "id": "juice-shop",
+      "name": "OWASP Juice Shop",
+      "repository": "juice-shop/juice-shop",
+      "revision": "266448aba68cd8ba5915f526a128da4fa7bc3f9f",
+      "status": "unavailable",
+      "expected_cases": 2,
+      "cases_available": 0,
+      "error_code": "github_transport_unavailable",
+      "files": []
+    },
+    {
+      "id": "dvwa",
+      "name": "DVWA",
+      "repository": "digininja/DVWA",
+      "revision": "a96943dc1f52f390ee5df72144660636c4b7dd06",
+      "status": "unavailable",
+      "expected_cases": 4,
+      "cases_available": 0,
+      "error_code": "github_transport_unavailable",
+      "files": []
+    }
+  ]
+}

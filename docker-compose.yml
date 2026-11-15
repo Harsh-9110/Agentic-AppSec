@@ -1,0 +1,50 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      APPSEC_WEBHOOK_SECRET: ${APPSEC_WEBHOOK_SECRET:?Set APPSEC_WEBHOOK_SECRET in .env}
+      APPSEC_API_TOKEN: ${APPSEC_API_TOKEN:?Set APPSEC_API_TOKEN in .env}
+      APPSEC_GITHUB_TOKEN: ${APPSEC_GITHUB_TOKEN:-}
+      APPSEC_ALLOWED_REPOSITORIES: ${APPSEC_ALLOWED_REPOSITORIES:-[]}
+      APPSEC_DATA_DIR: /data
+      APPSEC_SCAN_TIMEOUT_SECONDS: ${APPSEC_SCAN_TIMEOUT_SECONDS:-120}
+      APPSEC_MAX_PENDING_JOBS: ${APPSEC_MAX_PENDING_JOBS:-100}
+      APPSEC_WORKER_POLL_SECONDS: ${APPSEC_WORKER_POLL_SECONDS:-0.25}
+      APPSEC_TRIAGE_ENABLED: ${APPSEC_TRIAGE_ENABLED:-false}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      APPSEC_LLM_MODEL: ${APPSEC_LLM_MODEL:-}
+      APPSEC_RAG_PATH: /data/chroma
+      APPSEC_LLM_TIMEOUT_SECONDS: ${APPSEC_LLM_TIMEOUT_SECONDS:-45}
+      APPSEC_LLM_MAX_OUTPUT_TOKENS: ${APPSEC_LLM_MAX_OUTPUT_TOKENS:-1200}
+      APPSEC_TRIAGE_MAX_FINDINGS: ${APPSEC_TRIAGE_MAX_FINDINGS:-50}
+      APPSEC_TRIAGE_TOTAL_TIMEOUT_SECONDS: ${APPSEC_TRIAGE_TOTAL_TIMEOUT_SECONDS:-180}
+      APPSEC_FIXES_ENABLED: "false"
+      APPSEC_GRAPH_ENABLED: ${APPSEC_GRAPH_ENABLED:-false}
+      APPSEC_GITHUB_TRIGGER_TOKEN: ${APPSEC_GITHUB_TRIGGER_TOKEN:-}
+      APPSEC_TRACING_ENABLED: ${APPSEC_TRACING_ENABLED:-false}
+      APPSEC_LANGFUSE_PUBLIC_KEY: ${APPSEC_LANGFUSE_PUBLIC_KEY:-}
+      APPSEC_LANGFUSE_SECRET_KEY: ${APPSEC_LANGFUSE_SECRET_KEY:-}
+      APPSEC_LANGFUSE_BASE_URL: ${APPSEC_LANGFUSE_BASE_URL:-https://cloud.langfuse.com}
+      # Dedicated approval/comment credentials are loaded by the host-run workflow.
+    volumes:
+      - appsec-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=256m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    mem_limit: 2g
+    cpus: 2
+    init: true
+    restart: unless-stopped
+
+volumes:
+  appsec-data:
+

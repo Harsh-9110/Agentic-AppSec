@@ -1,0 +1,13 @@
+{
+  "id": "demo-python-eval",
+  "scanner": "semgrep",
+  "file": "security_target.py",
+  "line": 3,
+  "rule_id": "appsec.python.eval",
+  "cwe": [
+    "CWE-95"
+  ],
+  "severity": "high",
+  "message": "Dynamic evaluation can execute untrusted expressions.",
+  "snippet": "return eval(value)"
+}

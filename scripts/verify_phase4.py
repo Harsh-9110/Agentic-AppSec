@@ -1,0 +1,139 @@
+"""Reproduce approval/graph checks, explicitly distinguishing real and mocked SDK paths."""
+
+import ast
+import asyncio
+import importlib.metadata
+import importlib.util
+import json
+import platform
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from datetime import datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+
+def run(command: list[str]) -> dict:
+    start = time.perf_counter()
+    result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=False)
+    count = re.search(r"Ran (\d+) tests?", result.stdout + result.stderr)
+    skips = re.search(r"skipped=(\d+)", result.stdout + result.stderr)
+    return {"command": command, "exit_code": result.returncode,
+            "duration_seconds": round(time.perf_counter() - start, 3),
+            "test_count": int(count[1]) if count else None, "skipped": int(skips[1]) if skips else 0,
+            "output": result.stdout + result.stderr}
+
+
+class ControlFlowSmoke:
+    """SDK-only topology fixture, not security analysis or human authorization."""
+    async def scanner(self, state):
+        return {"demo": {"scanner": True}}
+
+    async def triage(self, state):
+        return {"demo": {"triage": True}}
+
+    async def fixer(self, state):
+        return {"demo": {"fixer": True}}
+
+    async def reviewer(self, state):
+        return {"demo": {"reviewer": True}}
+
+    def should_pause(self, state):
+        return True
+
+    def approval_payload(self, state):
+        return {"demo_only": True, "action": "await explicit test input"}
+
+    async def accept_approval(self, state, response):
+        raise ValueError("The smoke check never records or supplies an approval")
+
+
+async def probe_graph() -> dict:
+    from app.graph.engine import GraphError, LangGraphEngine
+    with tempfile.TemporaryDirectory(prefix="appsec-graph-smoke-") as directory:
+        path = Path(directory) / "checkpoints.sqlite3"
+        try:
+            result = await LangGraphEngine(path, ControlFlowSmoke()).run("control-flow-smoke", {"demo_only": True})
+            return {"status": "paused" if result.interrupted else "unexpected_completion",
+                    "checkpoint_file_exists": path.is_file(), "security_analysis": False}
+        except GraphError as error:
+            return {"status": "unavailable", "error_code": error.code}
+        except Exception:
+            return {"status": "error", "error_code": "graph_probe_failed"}
+
+
+def main() -> int:
+    docs = ROOT / "docs"
+    docs.mkdir(exist_ok=True)
+    runtime = run([sys.executable, "-m", "unittest", "discover", "-s", "tests/runtime", "-v"])
+    (docs / "phase4-unittest.log").write_text(runtime["output"])
+    integration = run([sys.executable, "-m", "unittest", "tests.test_graph_integration",
+                       "tests.test_llm_integration", "tests.test_rag_integration",
+                       "tests.test_sandbox_integration", "-v"])
+    (docs / "phase4-integration.log").write_text(integration["output"])
+    graph = asyncio.run(probe_graph())
+    (docs / "phase4-graph-smoke.json").write_text(json.dumps(graph, indent=2) + "\n")
+    syntax_errors = []
+    source_count = 0
+    for directory in ["app", "mcp_server", "tests", "scripts"]:
+        for source in (ROOT / directory).rglob("*.py"):
+            if "fixtures" in source.parts:
+                continue
+            source_count += 1
+            try:
+                ast.parse(source.read_text(), filename=str(source), feature_version=(3, 11))
+            except SyntaxError as error:
+                syntax_errors.append(f"{source.relative_to(ROOT)}: {error.msg}")
+    packages = {}
+    for package in ["fastapi", "pydantic", "httpx", "langgraph", "langgraph-checkpoint-sqlite",
+                    "aiosqlite", "anthropic", "chromadb", "pytest"]:
+        try:
+            packages[package] = importlib.metadata.version(package)
+        except importlib.metadata.PackageNotFoundError:
+            packages[package] = None
+    pytest = run([sys.executable, "-m", "pytest", "-q"]) if importlib.util.find_spec("pytest") else None
+    if pytest:
+        (docs / "phase4-pytest.log").write_text(pytest["output"])
+    lint = run(["ruff", "check", "app", "mcp_server", "tests"]) if shutil.which("ruff") else None
+    if lint:
+        (docs / "phase4-ruff.log").write_text(lint["output"])
+    record = {"generated_at": datetime.now(ZoneInfo("Asia/Kolkata")).isoformat(),
+              "python": platform.python_version(), "packages": packages,
+              "runtime": runtime, "integration": integration, "graph_smoke": graph,
+              "python311_grammar": {"files": source_count, "errors": syntax_errors},
+              "docker_available": bool(shutil.which("docker")), "pytest": pytest, "ruff": lint}
+    (docs / "phase4-validation.json").write_text(json.dumps(record, indent=2) + "\n")
+    lines = ["# Phase 4 validation", "", f'Generated by `python scripts/verify_phase4.py` at {record["generated_at"]}.', "",
+             "| Check | Measured result |", "| --- | --- |",
+             f'| Runtime checks | {runtime["test_count"]} tests; exit {runtime["exit_code"]}; skipped {runtime["skipped"]} |',
+             f'| Optional integrations | {integration["test_count"]} tests; exit {integration["exit_code"]}; skipped {integration["skipped"]} |',
+             f'| LangGraph control-flow smoke | {graph["status"]}; {graph.get("error_code", "no error code")} |',
+             f'| Python | {record["python"]} |',
+             f'| Python 3.11 grammar | {source_count} files; {len(syntax_errors)} errors |',
+             f'| pytest | {"exit " + str(pytest["exit_code"]) if pytest else "Unavailable"} |',
+             f'| Ruff | {"exit " + str(lint["exit_code"]) if lint else "Unavailable"} |',
+             f'| Docker | {"Available but not exercised by runtime mocks" if record["docker_available"] else "Unavailable"} |',
+             "", "Runtime tests use real SQLite approval/job storage, cache files, strict serializers, Pydantic models, API authorization and pure reviewer parsing. GitHub, LLM, Docker and graph-runtime boundaries use explicit test doubles where their services/packages are unavailable. No generated repository code executes on the host.", "",
+             "The optional integration suite exercises the real LangGraph/SQLite interrupt, new-engine resume, failed-node recovery and authorization checks when its SDK is installed. Separate Docker and SDK checks exercise their real runtimes when present. A skipped test is not a passed live integration. The control-flow smoke uses synthetic stage data and never supplies approval, calls a model or writes to GitHub.", "",
+             "Package downloads were blocked with HTTP 403 in the build environment. Real LangGraph execution, Docker verification, live GitHub comment/permission checks, Claude/Chroma, Python 3.11, pytest and Ruff remain unverified here when shown unavailable above. No external comments, commits, branches or merges were created during this build.", "",
+             "Approval gateway tests cover separate actor credentials, exact commands, current-head/write-permission checks, immutable digest binding, replay/concurrent decisions, transient resume retry/backoff, stale webhook ordering, and crash-window recovery using test doubles plus real SQLite. These are implementation checks, not evidence that LLM triage or fixes achieve a security-accuracy target.", "",
+             "Phase 6 will measure precision/recall, false-positive reduction, verified fix success, latency and provider costs. No such metric is hardcoded or claimed here.", ""]
+    (docs / "phase4-validation.md").write_text("\n".join(lines))
+    print(f'Runtime: {runtime["test_count"]} tests; exit {runtime["exit_code"]}; skipped {runtime["skipped"]}')
+    print(f'Optional integrations: {integration["test_count"]}; exit {integration["exit_code"]}; skipped {integration["skipped"]}')
+    print(f'Graph smoke: {graph}')
+    print("Report: docs/phase4-validation.md")
+    return int(bool(runtime["exit_code"] or integration["exit_code"] or syntax_errors
+                    or graph["status"] in {"error", "unexpected_completion"}
+                    or (pytest and pytest["exit_code"]) or (lint and lint["exit_code"])))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

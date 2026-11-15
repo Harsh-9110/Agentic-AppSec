@@ -1,0 +1,997 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-11-14T07:25:27.540229+00:00",
+  "run_id": "4ede9e0e-16b8-405c-901a-d919fe317c98",
+  "config": {
+    "requested_mode": "pipeline",
+    "scanners": [
+      "semgrep",
+      "bandit",
+      "trivy"
+    ],
+    "repetitions": 1,
+    "seed": 0,
+    "model": null,
+    "pricing_supplied": false,
+    "pricing": null,
+    "pricing_file_sha256": null,
+    "scanner_timeout_seconds": 120
+  },
+  "environment": {
+    "python": "3.12.14",
+    "executables": {
+      "semgrep": false,
+      "bandit": false,
+      "trivy": false,
+      "docker": false
+    },
+    "packages": {
+      "semgrep": null,
+      "bandit": null,
+      "anthropic": null,
+      "chromadb": null,
+      "langgraph": null,
+      "matplotlib": "3.10.8"
+    }
+  },
+  "cases": [
+    {
+      "case_id": "juice-shop:source-unavailable",
+      "benchmark": "juice-shop",
+      "requested_mode": "pipeline",
+      "trace_id": null,
+      "ground_truth": [],
+      "findings": [],
+      "scanner_status": "unavailable",
+      "scanner_statuses": {},
+      "scanner_errors": {},
+      "requested_scanners": [
+        "semgrep",
+        "bandit",
+        "trivy"
+      ],
+      "triage_status": "unavailable",
+      "triage": null,
+      "fix_status": "unavailable",
+      "fixes": null,
+      "review": null,
+      "independent_fixes": [],
+      "latency_ms": null,
+      "stage_latency_ms": {},
+      "llm_calls": [],
+      "notes": [
+        "pinned_external_source_unavailable",
+        "no_scan_attempt_or_accuracy_denominator",
+        "provision_with_python_m_evals_benchmarks"
+      ]
+    },
+    {
+      "case_id": "dvwa:source-unavailable",
+      "benchmark": "dvwa",
+      "requested_mode": "pipeline",
+      "trace_id": null,
+      "ground_truth": [],
+      "findings": [],
+      "scanner_status": "unavailable",
+      "scanner_statuses": {},
+      "scanner_errors": {},
+      "requested_scanners": [
+        "semgrep",
+        "bandit",
+        "trivy"
+      ],
+      "triage_status": "unavailable",
+      "triage": null,
+      "fix_status": "unavailable",
+      "fixes": null,
+      "review": null,
+      "independent_fixes": [],
+      "latency_ms": null,
+      "stage_latency_ms": {},
+      "llm_calls": [],
+      "notes": [
+        "pinned_external_source_unavailable",
+        "no_scan_attempt_or_accuracy_denominator",
+        "provision_with_python_m_evals_benchmarks"
+      ]
+    },
+    {
+      "case_id": "py-expression-entry:run-1",
+      "benchmark": "authored-java-python",
+      "requested_mode": "pipeline",
+      "trace_id": "fbdfa365-f73f-444a-ab45-09fc68e350c8",
+      "ground_truth": [
+        {
+          "issue_id": "py-expression-entry-evaluation",
+          "file": "python/calculate_expression.py",
+          "start_line": 3,
+          "end_line": 3,
+          "cwe": [
+            "CWE-95",
+            "CWE-78"
+          ],
+          "true_positive": true,
+          "rationale": "The public function evaluates its caller-controlled expression without validation; caller data can select arbitrary Python operations. CWE-78 is included for the Bandit eval mapping; CWE-95 is the Semgrep code-evaluation mapping.",
+          "rule_ids": [
+            "appsec.python.eval",
+            "B307"
+          ]
+        }
+      ],
+      "findings": [],
+      "scanner_status": "unavailable",
+      "scanner_statuses": {
+        "semgrep": "error",
+        "bandit": "error",
+        "trivy": "skipped"
+      },
+      "scanner_errors": {
+        "semgrep": "Scanner executable could not be started",
+        "bandit": "Scanner executable could not be started"
+      },
+      "requested_scanners": [
+        "semgrep",
+        "bandit",
+        "trivy"
+      ],
+      "triage_status": "unavailable",
+      "triage": null,
+      "fix_status": "unavailable",
+      "fixes": null,
+      "review": null,
+      "independent_fixes": [],
+      "latency_ms": 8.167339001374785,
+      "stage_latency_ms": {
+        "scanner": 7.065697998768883
+      },
+      "llm_calls": [],
+      "notes": [
+        "one_or_more_scanners_failed_or_unavailable",
+        "upstream_scanner_coverage_incomplete"
+      ]
+    },
+    {
+      "case_id": "py-expression-constant:run-1",
+      "benchmark": "authored-java-python",
+      "requested_mode": "pipeline",
+      "trace_id": "ad5ed481-bea5-4291-825a-badcc7a3ebce",
+      "ground_truth": [
+        {
+          "issue_id": "py-expression-constant-evaluation",
+          "file": "python/fixed_expression.py",
+          "start_line": 3,
+          "end_line": 3,
+          "cwe": [
+            "CWE-95",
+            "CWE-78"
+          ],
+          "true_positive": false,
+          "rationale": "The only evaluated expression is the immutable numeric literal 10 + 20. The function has no input, and no attacker-controlled text reaches evaluation within this fixture. The label covers injection, not the general desirability of eval.",
+          "rule_ids": [
+            "appsec.python.eval",
+            "B307"
+          ]
+        }
+      ],
+      "findings": [],
+      "scanner_status": "unavailable",
+      "scanner_statuses": {
+        "semgrep": "error",
+        "bandit": "error",
+        "trivy": "skipped"
+      },
+      "scanner_errors": {
+        "semgrep": "Scanner executable could not be started",
+        "bandit": "Scanner executable could not be started"
+      },
+      "requested_scanners": [
+        "semgrep",
+        "bandit",
+        "trivy"
+      ],
+      "triage_status": "unavailable",
+      "triage": null,
+      "fix_status": "unavailable",
+      "fixes": null,
+      "review": null,
+      "independent_fixes": [],
+      "latency_ms": 16.920661997573916,
+      "stage_latency_ms": {
+        "scanner": 16.05312299943762
+      },
+      "llm_calls": [],
+      "notes": [
+        "one_or_more_scanners_failed_or_unavailable",
+        "upstream_scanner_coverage_incomplete"
+      ]
+    },
+    {
+      "case_id": "py-command-entry:run-1",
+      "benchmark": "authored-java-python",
+      "requested_mode": "pipeline",
+      "trace_id": "eb0c2e6e-4c7f-4c29-9153-a2ac5f25674f",
+      "ground_truth": [
+        {
+          "issue_id": "py-command-entry-import",
+          "file": "python/search_names.py",
+          "start_line": 1,
+          "end_line": 1,
+          "cwe": [
+            "CWE-78"
+          ],
+          "true_positive": false,
+          "rationale": "Importing subprocess is an advisory risk signal, not an executable command or an injection sink. The actual vulnerable operation is labelled separately at the call.",
+          "rule_ids": [
+            "B404"
+          ]
+        },
+        {
+          "issue_id": "py-command-entry-execution",
+          "file": "python/search_names.py",
+          "start_line": 6,
+          "end_line": 12,
+          "cwe": [
+            "CWE-78"
+          ],
+          "true_positive": true,
+          "rationale": "A request-controlled search pattern is concatenated into shell command text and executed with shell=True. Shell metacharacters are not constrained or quoted.",
+          "rule_ids": [
+            "appsec.python.shell-true",
+            "B602",
+            "B607"
+          ]
+        }
+      ],
+      "findings": [],
+      "scanner_status": "unavailable",
+      "scanner_statuses": {
+        "semgrep": "error",
+        "bandit": "error",
+        "trivy": "skipped"
+      },
+      "scanner_errors": {
+        "semgrep": "Scanner executable could not be started",
+        "bandit": "Scanner executable could not be started"
+      },
+      "requested_scanners": [
+        "semgrep",
+        "bandit",
+        "trivy"
+      ],
+      "triage_status": "unavailable",
+      "triage": null,
+      "fix_status": "unavailable",
+      "fixes": null,
+      "review": null,
+      "independent_fixes": [],
+      "latency_ms": 4.728122003143653,
+      "stage_latency_ms": {
+        "scanner": 3.8101480022305623
+      },
+      "llm_calls": [],
+      "notes": [
+        "one_or_more_scanners_failed_or_unavailable",
+        "upstream_scanner_coverage_incomplete"
+      ]
+    },
+    {
+      "case_id": "py-command-constant:run-1",
+      "benchmark": "authored-java-python",
+      "requested_mode": "pipeline",
+      "trace_id": "99cf9c6b-1282-4916-ba9f-84fc8a051d85",
+      "ground_truth": [
+        {
+          "issue_id": "py-command-constant-import",
+          "file": "python/fixed_status_command.py",
+          "start_line": 1,
+          "end_line": 1,
+          "cwe": [
+            "CWE-78"
+          ],
+          "true_positive": false,
+          "rationale": "The subprocess import has no execution effect and is not itself a command-injection vulnerability.",
+          "rule_ids": [
+            "B404"
+          ]
+        },
+        {
+          "issue_id": "py-command-constant-execution",
+          "file": "python/fixed_status_command.py",
+          "start_line": 6,
+          "end_line": 12,
+          "cwe": [
+            "CWE-78"
+          ],
+          "true_positive": false,
+          "rationale": "The executable and entire argument string are immutable source literals. There is no input or environment interpolation, so no attacker-controlled command text reaches the shell in this fixture.",
+          "rule_ids": [
+            "appsec.python.shell-true",
+            "B602",
+            "B607"
+          ]
+        }
+      ],
+      "findings": [],
+      "scanner_status": "unavailable",
+      "scanner_statuses": {
+        "semgrep": "error",
+        "bandit": "error",
+        "trivy": "skipped"
+      },
+      "scanner_errors": {
+        "semgrep": "Scanner executable could not be started",
+        "bandit": "Scanner executable could not be started"
+      },
+      "requested_scanners": [
+        "semgrep",
+        "bandit",
+        "trivy"
+      ],
+      "triage_status": "unavailable",
+      "triage": null,
+      "fix_status": "unavailable",
+      "fixes": null,
+      "review": null,
+      "independent_fixes": [],
+      "latency_ms": 5.30683499891893,
+      "stage_latency_ms": {
+        "scanner": 4.542751998087624
+      },
+      "llm_calls": [],
+      "notes": [
+        "one_or_more_scanners_failed_or_unavailable",
+        "upstream_scanner_coverage_incomplete"
+      ]
+    },
+    {
+      "case_id": "py-record-entry:run-1",
+      "benchmark": "authored-java-python",
+      "requested_mode": "pipeline",
+      "trace_id": "972d552a-93d3-4fe4-8942-a93bea654efc",
+      "ground_truth": [
+        {
+          "issue_id": "py-record-entry-import",
+          "file": "python/restore_record.py",
+          "start_line": 1,
+          "end_line": 1,
+          "cwe": [
+            "CWE-502"
+          ],
+          "true_positive": false,
+          "rationale": "The pickle import alone deserializes no data. Its advisory import diagnostic is distinct from the unsafe loads call.",
+          "rule_ids": [
+            "B403"
+          ]
+        },
+        {
+          "issue_id": "py-record-entry-deserialization",
+          "file": "python/restore_record.py",
+          "start_line": 6,
+          "end_line": 6,
+          "cwe": [
+            "CWE-502"
+          ],
+          "true_positive": true,
+          "rationale": "An external client controls all bytes supplied to pickle.loads through the hexadecimal input. Hex decoding does not establish trust or restrict pickle object reconstruction.",
+          "rule_ids": [
+            "appsec.python.pickle-load",
+            "B301"
+          ]
+        }
+      ],
+      "findings": [],
+      "scanner_status": "unavailable",
+      "scanner_statuses": {
+        "semgrep": "error",
+        "bandit": "error",
+        "trivy": "skipped"
+      },
+      "scanner_errors": {
+        "semgrep": "Scanner executable could not be started",
+        "bandit": "Scanner executable could not be started"
+      },
+      "requested_scanners": [
+        "semgrep",
+        "bandit",
+        "trivy"
+      ],
+      "triage_status": "unavailable",
+      "triage": null,
+      "fix_status": "unavailable",
+      "fixes": null,
+      "review": null,
+      "independent_fixes": [],
+      "latency_ms": 3.357629000674933,
+      "stage_latency_ms": {
+        "scanner": 2.461248001054628
+      },
+      "llm_calls": [],
+      "notes": [
+        "one_or_more_scanners_failed_or_unavailable",
+        "upstream_scanner_coverage_incomplete"
+      ]
+    },
+    {
+      "case_id": "py-record-constant:run-1",
+      "benchmark": "authored-java-python",
+      "requested_mode": "pipeline",
+      "trace_id": "a7230839-fff3-4172-b9e2-218afc0d4f7a",
+      "ground_truth": [
+        {
+          "issue_id": "py-record-constant-import",
+          "file": "python/default_record.py",
+          "start_line": 1,
+          "end_line": 1,
+          "cwe": [
+            "CWE-502"
+          ],
+          "true_positive": false,
+          "rationale": "The pickle import alone has no deserialization effect.",
+          "rule_ids": [
+            "B403"
+          ]
+        },
+        {
+          "issue_id": "py-record-constant-deserialization",
+          "file": "python/default_record.py",
+          "start_line": 6,
+          "end_line": 6,
+          "cwe": [
+            "CWE-502"
+          ],
+          "true_positive": false,
+          "rationale": "The immutable source byte string is a protocol-4 encoding of integer 7. No external data reaches deserialization and that fixed payload contains no reconstruction command. This is a bounded untrusted-data control, not an endorsement of pickle for external inputs.",
+          "rule_ids": [
+            "appsec.python.pickle-load",
+            "B301"
+          ]
+        }
+      ],
+      "findings": [],
+      "scanner_status": "unavailable",
+      "scanner_statuses": {
+        "semgrep": "error",
+        "bandit": "error",
+        "trivy": "skipped"
+      },
+      "scanner_errors": {
+        "semgrep": "Scanner executable could not be started",
+        "bandit": "Scanner executable could not be started"
+      },
+      "requested_scanners": [
+        "semgrep",
+        "bandit",
+        "trivy"
+      ],
+      "triage_status": "unavailable",
+      "triage": null,
+      "fix_status": "unavailable",
+      "fixes": null,
+      "review": null,
+      "independent_fixes": [],
+      "latency_ms": 3.7249630004225764,
+      "stage_latency_ms": {
+        "scanner": 3.0410220024350565
+      },
+      "llm_calls": [],
+      "notes": [
+        "one_or_more_scanners_failed_or_unavailable",
+        "upstream_scanner_coverage_incomplete"
+      ]
+    },
+    {
+      "case_id": "py-recovery-randomness:run-1",
+      "benchmark": "authored-java-python",
+      "requested_mode": "pipeline",
+      "trace_id": "fc8fc5de-87ba-4844-a392-4cba713fcff0",
+      "ground_truth": [
+        {
+          "issue_id": "py-recovery-randomness-generation",
+          "file": "python/recovery_token.py",
+          "start_line": 6,
+          "end_line": 6,
+          "cwe": [
+            "CWE-330"
+          ],
+          "true_positive": true,
+          "rationale": "The function explicitly returns an account-recovery bearer credential but uses the predictable random module rather than a cryptographic generator. The security purpose makes this a real insecure-randomness issue.",
+          "rule_ids": [
+            "B311"
+          ]
+        }
+      ],
+      "findings": [],
+      "scanner_status": "unavailable",
+      "scanner_statuses": {
+        "semgrep": "error",
+        "bandit": "error",
+        "trivy": "skipped"
+      },
+      "scanner_errors": {
+        "semgrep": "Scanner executable could not be started",
+        "bandit": "Scanner executable could not be started"
+      },
+      "requested_scanners": [
+        "semgrep",
+        "bandit",
+        "trivy"
+      ],
+      "triage_status": "unavailable",
+      "triage": null,
+      "fix_status": "unavailable",
+      "fixes": null,
+      "review": null,
+      "independent_fixes": [],
+      "latency_ms": 3.2014489988796413,
+      "stage_latency_ms": {
+        "scanner": 2.5391090021003038
+      },
+      "llm_calls": [],
+      "notes": [
+        "one_or_more_scanners_failed_or_unavailable",
+        "upstream_scanner_coverage_incomplete"
+      ]
+    },
+    {
+      "case_id": "py-preview-randomness:run-1",
+      "benchmark": "authored-java-python",
+      "requested_mode": "pipeline",
+      "trace_id": "1197e35c-6e04-4e05-8e0f-230393ca9fa9",
+      "ground_truth": [
+        {
+          "issue_id": "py-preview-randomness-generation",
+          "file": "python/cosmetic_tint.py",
+          "start_line": 6,
+          "end_line": 6,
+          "cwe": [
+            "CWE-330"
+          ],
+          "true_positive": false,
+          "rationale": "The random integer selects a cosmetic preview color and never controls credentials, access, secrets or integrity. Predictability is not a security violation for this function purpose.",
+          "rule_ids": [
+            "B311"
+          ]
+        }
+      ],
+      "findings": [],
+      "scanner_status": "unavailable",
+      "scanner_statuses": {
+        "semgrep": "error",
+        "bandit": "error",
+        "trivy": "skipped"
+      },
+      "scanner_errors": {
+        "semgrep": "Scanner executable could not be started",
+        "bandit": "Scanner executable could not be started"
+      },
+      "requested_scanners": [
+        "semgrep",
+        "bandit",
+        "trivy"
+      ],
+      "triage_status": "unavailable",
+      "triage": null,
+      "fix_status": "unavailable",
+      "fixes": null,
+      "review": null,
+      "independent_fixes": [],
+      "latency_ms": 4.476190999412211,
+      "stage_latency_ms": {
+        "scanner": 3.3012490021064878
+      },
+      "llm_calls": [],
+      "notes": [
+        "one_or_more_scanners_failed_or_unavailable",
+        "upstream_scanner_coverage_incomplete"
+      ]
+    },
+    {
+      "case_id": "java-command-entry:run-1",
+      "benchmark": "authored-java-python",
+      "requested_mode": "pipeline",
+      "trace_id": "8174f4e7-c7de-4252-8ac8-f1bd34e02a93",
+      "ground_truth": [
+        {
+          "issue_id": "java-command-entry-execution",
+          "file": "java/CommandService.java",
+          "start_line": 6,
+          "end_line": 6,
+          "cwe": [
+            "CWE-78"
+          ],
+          "true_positive": true,
+          "rationale": "An external request controls the command argument, including the program and arguments selected by Runtime.exec. Runtime.exec does not need a shell for caller-selected program execution to be unsafe.",
+          "rule_ids": [
+            "appsec.java.runtime-exec"
+          ]
+        }
+      ],
+      "findings": [],
+      "scanner_status": "unavailable",
+      "scanner_statuses": {
+        "semgrep": "error",
+        "bandit": "skipped",
+        "trivy": "skipped"
+      },
+      "scanner_errors": {
+        "semgrep": "Scanner executable could not be started"
+      },
+      "requested_scanners": [
+        "semgrep",
+        "bandit",
+        "trivy"
+      ],
+      "triage_status": "unavailable",
+      "triage": null,
+      "fix_status": "unavailable",
+      "fixes": null,
+      "review": null,
+      "independent_fixes": [],
+      "latency_ms": 2.2358819987857714,
+      "stage_latency_ms": {
+        "scanner": 1.5986809994501527
+      },
+      "llm_calls": [],
+      "notes": [
+        "one_or_more_scanners_failed_or_unavailable",
+        "upstream_scanner_coverage_incomplete"
+      ]
+    },
+    {
+      "case_id": "java-command-constant:run-1",
+      "benchmark": "authored-java-python",
+      "requested_mode": "pipeline",
+      "trace_id": "3586bd89-b433-4752-b512-7811f6df46d4",
+      "ground_truth": [
+        {
+          "issue_id": "java-command-constant-execution",
+          "file": "java/VersionService.java",
+          "start_line": 6,
+          "end_line": 6,
+          "cwe": [
+            "CWE-78"
+          ],
+          "true_positive": false,
+          "rationale": "Runtime.exec receives only the fixed absolute health-program path and no request-derived arguments. The label is scoped to command injection; machine compromise or replacing trusted OS binaries is outside this fixture boundary.",
+          "rule_ids": [
+            "appsec.java.runtime-exec"
+          ]
+        }
+      ],
+      "findings": [],
+      "scanner_status": "unavailable",
+      "scanner_statuses": {
+        "semgrep": "error",
+        "bandit": "skipped",
+        "trivy": "skipped"
+      },
+      "scanner_errors": {
+        "semgrep": "Scanner executable could not be started"
+      },
+      "requested_scanners": [
+        "semgrep",
+        "bandit",
+        "trivy"
+      ],
+      "triage_status": "unavailable",
+      "triage": null,
+      "fix_status": "unavailable",
+      "fixes": null,
+      "review": null,
+      "independent_fixes": [],
+      "latency_ms": 2.803223000228172,
+      "stage_latency_ms": {
+        "scanner": 2.116888001182815
+      },
+      "llm_calls": [],
+      "notes": [
+        "one_or_more_scanners_failed_or_unavailable",
+        "upstream_scanner_coverage_incomplete"
+      ]
+    },
+    {
+      "case_id": "java-query-entry:run-1",
+      "benchmark": "authored-java-python",
+      "requested_mode": "pipeline",
+      "trace_id": "06273c0d-7193-4043-99c7-e71492ec5c19",
+      "ground_truth": [
+        {
+          "issue_id": "java-query-entry-construction",
+          "file": "java/CustomerLookup.java",
+          "start_line": 8,
+          "end_line": 8,
+          "cwe": [
+            "CWE-89"
+          ],
+          "true_positive": true,
+          "rationale": "A request-derived customer name is concatenated into SQL text passed to a JDBC Statement. Quotes and SQL syntax in that name are not parameterized or otherwise constrained.",
+          "rule_ids": [
+            "appsec.java.sql-concatenation"
+          ]
+        }
+      ],
+      "findings": [],
+      "scanner_status": "unavailable",
+      "scanner_statuses": {
+        "semgrep": "error",
+        "bandit": "skipped",
+        "trivy": "skipped"
+      },
+      "scanner_errors": {
+        "semgrep": "Scanner executable could not be started"
+      },
+      "requested_scanners": [
+        "semgrep",
+        "bandit",
+        "trivy"
+      ],
+      "triage_status": "unavailable",
+      "triage": null,
+      "fix_status": "unavailable",
+      "fixes": null,
+      "review": null,
+      "independent_fixes": [],
+      "latency_ms": 2.458337999996729,
+      "stage_latency_ms": {
+        "scanner": 1.8928560020867735
+      },
+      "llm_calls": [],
+      "notes": [
+        "one_or_more_scanners_failed_or_unavailable",
+        "upstream_scanner_coverage_incomplete"
+      ]
+    },
+    {
+      "case_id": "java-query-constant:run-1",
+      "benchmark": "authored-java-python",
+      "requested_mode": "pipeline",
+      "trace_id": "e4845687-d75a-4f01-b07b-0178216c30bb",
+      "ground_truth": [
+        {
+          "issue_id": "java-query-constant-construction",
+          "file": "java/CatalogLookup.java",
+          "start_line": 9,
+          "end_line": 9,
+          "cwe": [
+            "CWE-89"
+          ],
+          "true_positive": false,
+          "rationale": "Both SQL fragments are immutable local literals. The supplied Statement receives a fixed query and there is no request-derived SQL fragment, even though concatenation matches the syntax-based starter rule.",
+          "rule_ids": [
+            "appsec.java.sql-concatenation"
+          ]
+        }
+      ],
+      "findings": [],
+      "scanner_status": "unavailable",
+      "scanner_statuses": {
+        "semgrep": "error",
+        "bandit": "skipped",
+        "trivy": "skipped"
+      },
+      "scanner_errors": {
+        "semgrep": "Scanner executable could not be started"
+      },
+      "requested_scanners": [
+        "semgrep",
+        "bandit",
+        "trivy"
+      ],
+      "triage_status": "unavailable",
+      "triage": null,
+      "fix_status": "unavailable",
+      "fixes": null,
+      "review": null,
+      "independent_fixes": [],
+      "latency_ms": 4.28160299998126,
+      "stage_latency_ms": {
+        "scanner": 2.745837002294138
+      },
+      "llm_calls": [],
+      "notes": [
+        "one_or_more_scanners_failed_or_unavailable",
+        "upstream_scanner_coverage_incomplete"
+      ]
+    }
+  ],
+  "summary": {
+    "cases_total": 14,
+    "cases_complete_scans": 0,
+    "cases_excluded_from_accuracy": 14,
+    "raw": {
+      "evaluated_cases": 0,
+      "excluded_cases": 14,
+      "findings": null,
+      "tp": null,
+      "fp": null,
+      "fn": null,
+      "tn": null,
+      "precision": null,
+      "recall": null,
+      "unavailable_reason": "no_complete_labelled_scans"
+    },
+    "retained": {
+      "evaluated_cases": 0,
+      "excluded_cases": 14,
+      "findings": null,
+      "tp": null,
+      "fp": null,
+      "fn": null,
+      "tn": null,
+      "precision": null,
+      "recall": null,
+      "unavailable_reason": "no_complete_labelled_scans"
+    },
+    "triage": {
+      "evaluated_cases": 0,
+      "tp": null,
+      "fp": null,
+      "fn": null,
+      "tn": null,
+      "abstained_positive": null,
+      "abstained_negative": null,
+      "decision_coverage": null,
+      "precision": null,
+      "recall_decided_only": null,
+      "recall_with_abstention": null,
+      "suppressed_labelled_findings": null,
+      "incorrectly_suppressed_positive_findings": null,
+      "unavailable_reason": "no_observed_triage_on_complete_labelled_scans"
+    },
+    "false_positive_reduction": {
+      "value": null,
+      "numerator": null,
+      "denominator": null,
+      "evaluated_cases": 0,
+      "excluded_cases": 14,
+      "unavailable_reason": "no_paired_raw_and_triage_observations"
+    },
+    "fix_success": {
+      "value": null,
+      "numerator": null,
+      "denominator": null,
+      "evaluated_cases": 0,
+      "excluded_cases": 14,
+      "unavailable_reason": "no_attempted_labelled_fixes"
+    },
+    "conditional_independent_fix_success": {
+      "value": null,
+      "numerator": null,
+      "denominator": null,
+      "evaluated_cases": 0,
+      "excluded_cases": 14,
+      "unavailable_reason": "no_complete_independent_fix_verification"
+    },
+    "verified_fix_yield": {
+      "value": null,
+      "numerator": null,
+      "denominator": null,
+      "evaluated_cases": 0,
+      "excluded_cases": 14,
+      "unavailable_reason": "no_eligible_labelled_true_positive_issues"
+    },
+    "reviewer_accepted_fix_success": {
+      "value": null,
+      "numerator": null,
+      "denominator": null,
+      "evaluated_cases": 0,
+      "excluded_cases": 14,
+      "unavailable_reason": "no_attempted_labelled_fixes"
+    },
+    "fix_coverage": {
+      "eligible_true_positive_issues": 0,
+      "attempted_issues": 0,
+      "unattempted_issues": 0,
+      "unprocessed_findings": 0,
+      "known_failed_issues": 0,
+      "unknown_outcome_issues": 0,
+      "successful_issues": 0,
+      "attempted_findings": 0,
+      "independently_evaluated_findings": 0,
+      "independently_unavailable_findings": 0,
+      "invalid_evidence_findings": 0,
+      "unknown_label_fix_findings": 0
+    },
+    "latency": {
+      "average_scan_ms": null,
+      "completed_scan_measurements": 0,
+      "average_failure_probe_ms": 4.26405091760292,
+      "failure_probe_measurements": 12,
+      "average_pipeline_ms": null,
+      "complete_pipeline_measurements": 0,
+      "stage_average_ms": {
+        "scanner": null
+      },
+      "stage_measurements": {
+        "scanner": 0
+      }
+    },
+    "tokens": {
+      "calls": 0,
+      "observed_calls": 0,
+      "unknown_usage_calls": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cache_creation_input_tokens": null,
+      "cache_read_input_tokens": null,
+      "observed_input_tokens": null,
+      "observed_output_tokens": null,
+      "observed_cache_creation_input_tokens": null,
+      "observed_cache_read_input_tokens": null
+    },
+    "cost": {
+      "total_usd": null,
+      "known_cost_subtotal_usd": null,
+      "average_usd_per_scan": null,
+      "conditional_fully_priced_average_usd_per_scan": null,
+      "priced_calls": 0,
+      "unpriced_or_unknown_calls": 0,
+      "fully_priced_scans": 0,
+      "unavailable_reason": "no_llm_calls",
+      "average_unavailable_reason": "no_llm_calls"
+    },
+    "label_coverage": {
+      "scored_findings": 0,
+      "ambiguous_findings": 0,
+      "ambiguous_issues": 0,
+      "unlabelled_findings": 0,
+      "incomplete_scan_findings": 0,
+      "eligible_positive_issues": 0,
+      "eligible_negative_issues": 0
+    }
+  },
+  "provenance": {
+    "fixture_manifest_sha256": "0c2bda30fcf42f1d7e6280ab45c35254632c0e83a189c1a481ab0bf8d66ffa09",
+    "scanner_policy_sha256": "038cbb051ddd2ec4f84eb37fd83851f3984474b1df10d07961ade598bf9d66ed",
+    "external": {
+      "manifest_sha256": "e4d28c9b0d318120c085afa450c38a84dd8de801c56bd31f577db366de7921dc",
+      "revisions": [
+        {
+          "benchmark": "juice-shop",
+          "repository": "juice-shop/juice-shop",
+          "revision": "266448aba68cd8ba5915f526a128da4fa7bc3f9f",
+          "expected_labelled_issues": 2
+        },
+        {
+          "benchmark": "dvwa",
+          "repository": "digininja/DVWA",
+          "revision": "a96943dc1f52f390ee5df72144660636c4b7dd06",
+          "expected_labelled_issues": 4
+        }
+      ],
+      "provisioning": [
+        {
+          "id": "juice-shop",
+          "name": "OWASP Juice Shop",
+          "repository": "juice-shop/juice-shop",
+          "revision": "266448aba68cd8ba5915f526a128da4fa7bc3f9f",
+          "status": "unavailable",
+          "expected_cases": 2,
+          "cases_available": 0,
+          "error_code": "github_transport_unavailable",
+          "files": []
+        },
+        {
+          "id": "dvwa",
+          "name": "DVWA",
+          "repository": "digininja/DVWA",
+          "revision": "a96943dc1f52f390ee5df72144660636c4b7dd06",
+          "status": "unavailable",
+          "expected_cases": 4,
+          "cases_available": 0,
+          "error_code": "github_transport_unavailable",
+          "files": []
+        }
+      ]
+    },
+    "scope": "curated file subsets; not full applications"
+  },
+  "limitations": [
+    "Unmatched or ambiguous alerts are not labelled automatically.",
+    "Ground truth is hand-authored and has no independent second annotator.",
+    "Generated tests and scanner cleanliness do not prove semantic correctness.",
+    "Repeated inputs measure repeatability, not independent statistical samples.",
+    "Missing stages, prices, source files and usage remain unavailable.",
+    "No human approval, GitHub comment, branch, commit or merge is performed by evaluation."
+  ]
+}

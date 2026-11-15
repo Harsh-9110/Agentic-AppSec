@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "scope": "Selected upstream source sinks with manual CWE-specific labels; not a full application security assessment. Labels activate only after pinned source bytes, license and anchor checks succeed. Null SHA256 means bytes were unavailable in the build environment, never a fabricated hash.",
+  "benchmarks": [
+    {
+      "id": "juice-shop",
+      "name": "OWASP Juice Shop",
+      "repository": "juice-shop/juice-shop",
+      "revision": "266448aba68cd8ba5915f526a128da4fa7bc3f9f",
+      "release": "v20.4.0",
+      "provenance_url": "https://github.com/juice-shop/juice-shop/commit/266448aba68cd8ba5915f526a128da4fa7bc3f9f",
+      "license": {"spdx": "MIT", "path": "LICENSE", "sha256": null},
+      "files": [{"path": "routes/search.ts", "sha256": null}],
+      "ground_truth": [
+        {
+          "id": "juice-search-interpolated-sql",
+          "file": "routes/search.ts",
+          "cwe": "CWE-89",
+          "verdict": "true_positive",
+          "line_anchor": "models.sequelize.query(`SELECT",
+          "requires": ["req.query.q", "${criteria}"],
+          "reasoning": "The request query value enters SQL through template interpolation without a bound parameter; truncating its length does not separate SQL code from data.",
+          "review_url": "https://github.com/juice-shop/juice-shop/blob/master/routes/search.ts"
+        },
+        {
+          "id": "juice-search-constant-schema-query",
+          "file": "routes/search.ts",
+          "cwe": "CWE-89",
+          "verdict": "false_positive",
+          "line_anchor": "models.sequelize.query('SELECT sql FROM sqlite_master')",
+          "requires": ["models.sequelize.query('SELECT sql FROM sqlite_master')"],
+          "reasoning": "This individual query uses a fixed SQL literal without request interpolation. It is a negative SQL-injection control at this sink; the surrounding file contains a separate vulnerable query.",
+          "review_url": "https://github.com/juice-shop/juice-shop/blob/master/routes/search.ts"
+        }
+      ]
+    },
+    {
+      "id": "dvwa",
+      "name": "DVWA",
+      "repository": "digininja/DVWA",
+      "revision": "a96943dc1f52f390ee5df72144660636c4b7dd06",
+      "release": "2.5",
+      "provenance_url": "https://github.com/digininja/DVWA/commit/a96943dc1f52f390ee5df72144660636c4b7dd06",
+      "license": {"spdx": "GPL-3.0-or-later", "path": "COPYING.txt", "sha256": null},
+      "files": [
+        {"path": "vulnerabilities/sqli/source/low.php", "sha256": null},
+        {"path": "vulnerabilities/sqli/source/impossible.php", "sha256": null}
+      ],
+      "ground_truth": [
+        {
+          "id": "dvwa-sqli-low-mysql",
+          "file": "vulnerabilities/sqli/source/low.php",
+          "cwe": "CWE-89",
+          "verdict": "true_positive",
+          "line_anchor": "$result = mysqli_query(",
+          "requires": ["$id = $_REQUEST[", "WHERE user_id = '$id'"],
+          "reasoning": "The MySQL branch executes SQL built by directly interpolating a request parameter into the query text.",
+          "review_url": "https://github.com/digininja/DVWA/blob/master/vulnerabilities/sqli/source/low.php"
+        },
+        {
+          "id": "dvwa-sqli-low-sqlite",
+          "file": "vulnerabilities/sqli/source/low.php",
+          "cwe": "CWE-89",
+          "verdict": "true_positive",
+          "line_anchor": "$results = $sqlite_db_connection->query($query);",
+          "requires": ["$id = $_REQUEST[", "WHERE user_id = '$id'"],
+          "reasoning": "The SQLite branch likewise executes a query containing the request-controlled identifier without parameter binding.",
+          "review_url": "https://github.com/digininja/DVWA/blob/master/vulnerabilities/sqli/source/low.php"
+        },
+        {
+          "id": "dvwa-sqli-impossible-pdo-control",
+          "file": "vulnerabilities/sqli/source/impossible.php",
+          "cwe": "CWE-89",
+          "verdict": "false_positive",
+          "line_anchor": "$data = $db->prepare(",
+          "end_anchor": "$data->execute();",
+          "requires": ["intval ($id)", "$data->bindParam(", "PDO::PARAM_INT"],
+          "reasoning": "This PDO query separates the identifier from the SQL using an integer-bound parameter after numeric conversion. The negative label is limited to SQL injection at this prepared statement.",
+          "review_url": "https://github.com/digininja/DVWA/blob/master/vulnerabilities/sqli/source/impossible.php"
+        },
+        {
+          "id": "dvwa-sqli-impossible-sqlite-control",
+          "file": "vulnerabilities/sqli/source/impossible.php",
+          "cwe": "CWE-89",
+          "verdict": "false_positive",
+          "line_anchor": "$stmt = $sqlite_db_connection->prepare(",
+          "end_anchor": "$result = $stmt->execute();",
+          "requires": ["intval ($id)", "$stmt->bindValue(", "SQLITE3_INTEGER"],
+          "reasoning": "The SQLite prepared statement binds the converted identifier as an integer instead of concatenating it into SQL. The negative label makes no claim about unrelated weaknesses in this application.",
+          "review_url": "https://github.com/digininja/DVWA/blob/master/vulnerabilities/sqli/source/impossible.php"
+        }
+      ]
+    }
+  ]
+}

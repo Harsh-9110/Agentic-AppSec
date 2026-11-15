@@ -1,0 +1,34 @@
+{
+  "scan_id": "fee1a214-ff35-430f-84c6-0a660133862f",
+  "trace_id": "98549c3e-1946-46b4-8d76-c7b7cff94521",
+  "changed_files": [
+    "vulnerable.py",
+    "Dockerfile"
+  ],
+  "excluded_files": [],
+  "results": [
+    {
+      "scanner": "semgrep",
+      "status": "error",
+      "findings": [],
+      "duration_ms": 5.267346999971778,
+      "error": "Scanner executable could not be started"
+    },
+    {
+      "scanner": "bandit",
+      "status": "error",
+      "findings": [],
+      "duration_ms": 4.180818000122599,
+      "error": "Scanner executable could not be started"
+    },
+    {
+      "scanner": "trivy",
+      "status": "error",
+      "findings": [],
+      "duration_ms": 4.744088000052216,
+      "error": "Scanner executable could not be started"
+    }
+  ],
+  "findings": [],
+  "status": "failed"
+}

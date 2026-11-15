@@ -1,0 +1,110 @@
+name: AppSec PR scan
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+# This workflow sends metadata only. It never checks out, imports, builds, caches,
+# installs dependencies from, or executes the PR. Do not add a checkout step.
+permissions: {}
+
+concurrency:
+  group: appsec-trigger-${{ github.repository }}-${{ github.event.number }}
+  cancel-in-progress: false
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Queue immutable PR head at Copilot
+        env:
+          APPSEC_API_URL: ${{ vars.APPSEC_API_URL }}
+          APPSEC_TRIGGER_TOKEN: ${{ secrets.APPSEC_TRIGGER_TOKEN }}
+        shell: bash
+        run: |
+          python3 -I - <<'PY'
+          import json
+          import os
+          import re
+          import time
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+          import uuid
+
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  raise urllib.error.HTTPError(req.full_url, code, "redirect refused", headers, fp)
+
+          def main():
+              # No event field is interpolated into Python or shell source.
+              if os.environ.get("GITHUB_EVENT_NAME") != "pull_request_target":
+                  raise ValueError("invalid event")
+              with open(os.environ["GITHUB_EVENT_PATH"], "rb") as stream:
+                  raw = stream.read(25 * 1024 * 1024 + 1)
+              if len(raw) > 25 * 1024 * 1024:
+                  raise ValueError("event too large")
+              event = json.loads(raw)
+              if event["action"] not in {"opened", "synchronize", "reopened", "ready_for_review"}:
+                  raise ValueError("invalid action")
+              repository = os.environ["GITHUB_REPOSITORY"].lower()
+              if not re.fullmatch(r"[a-z0-9_.-]+/[a-z0-9_.-]+", repository):
+                  raise ValueError("invalid repository")
+              if any(part in {".", ".."} for part in repository.split("/")):
+                  raise ValueError("invalid repository")
+              pr = event["pull_request"]
+              if (event["repository"]["full_name"].lower() != repository
+                      or pr["base"]["repo"]["full_name"].lower() != repository):
+                  raise ValueError("base repository mismatch")
+              number, head = event["number"], pr["head"]["sha"]
+              if type(number) is not int or number < 1 or pr["number"] != number:
+                  raise ValueError("invalid PR number")
+              if not isinstance(head, str) or not re.fullmatch(r"[0-9a-f]{40}", head):
+                  raise ValueError("invalid PR head")
+              # The destination and token come only from administrator settings.
+              origin = os.environ["APPSEC_API_URL"].rstrip("/")
+              parsed = urllib.parse.urlsplit(origin)
+              if (parsed.scheme != "https" or not parsed.hostname or parsed.username
+                      or parsed.password or parsed.path or parsed.query or parsed.fragment
+                      or any(ord(char) < 33 or ord(char) == 127 for char in origin)):
+                  raise ValueError("HTTPS origin required")
+              if parsed.port is not None and not 1 <= parsed.port <= 65535:
+                  raise ValueError("invalid port")
+              token = os.environ["APPSEC_TRIGGER_TOKEN"]
+              if not 32 <= len(token) <= 512 or any(ord(char) < 33 or ord(char) > 126 for char in token):
+                  raise ValueError("invalid trigger credential")
+              body = json.dumps({"repository": repository, "pr_number": number, "head_sha": head}).encode()
+              # Ignore environment proxy settings and never forward auth on redirects.
+              opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
+              for attempt in range(3):
+                  request = urllib.request.Request(origin + "/api/v1/triggers/github", data=body,
+                      headers={"Content-Type": "application/json", "Authorization": "Bearer " + token}, method="POST")
+                  try:
+                      with opener.open(request, timeout=20) as response:
+                          payload = response.read(65537)
+                          if response.status != 202 or len(payload) > 65536:
+                              raise ValueError("invalid acceptance")
+                      accepted = json.loads(payload)
+                      scan_id = str(uuid.UUID(accepted["scan_id"]))
+                      trace_id = str(uuid.UUID(accepted["trace_id"]))
+                      print("AppSec scan queued: " + scan_id + "; trace: " + trace_id)
+                      return 0
+                  except urllib.error.HTTPError as error:
+                      if error.code not in {429, 500, 502, 503, 504}:
+                          break
+                  except (urllib.error.URLError, TimeoutError, OSError):
+                      pass
+                  if attempt < 2:
+                      time.sleep(attempt + 1)
+              print("::error::Copilot did not accept the scan; inspect service health and trigger configuration.")
+              return 1
+
+          try:
+              result = main()
+          except (KeyError, ValueError, TypeError, AttributeError, OSError):
+              # Event/API bodies, URLs, exception messages and secrets are never logged.
+              print("::error::Invalid trigger configuration or PR metadata; check APPSEC_API_URL and APPSEC_TRIGGER_TOKEN.")
+              result = 1
+          raise SystemExit(result)
+          PY

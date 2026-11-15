@@ -1,0 +1,68 @@
+# Trusted starter policy. Never load policies or suppression files from the PR.
+rules:
+  - id: appsec.python.eval
+    languages: [python]
+    severity: ERROR
+    message: Dynamic evaluation can execute untrusted Python expressions.
+    metadata:
+      cwe: ["CWE-95"]
+    pattern: eval(...)
+  - id: appsec.python.exec
+    languages: [python]
+    severity: ERROR
+    message: Dynamic execution can execute untrusted Python code.
+    metadata:
+      cwe: ["CWE-95"]
+    pattern: exec(...)
+  - id: appsec.python.shell-true
+    languages: [python]
+    severity: ERROR
+    message: Shell execution requires review for command injection.
+    metadata:
+      cwe: ["CWE-78"]
+    pattern-either:
+      - pattern: subprocess.run(..., shell=True, ...)
+      - pattern: subprocess.Popen(..., shell=True, ...)
+      - pattern: subprocess.call(..., shell=True, ...)
+      - pattern: subprocess.check_output(..., shell=True, ...)
+      - pattern: subprocess.check_call(..., shell=True, ...)
+  - id: appsec.python.pickle-load
+    languages: [python]
+    severity: ERROR
+    message: Unpickling untrusted data can execute code.
+    metadata:
+      cwe: ["CWE-502"]
+    pattern-either:
+      - pattern: pickle.loads(...)
+      - pattern: pickle.load(...)
+  - id: appsec.java.runtime-exec
+    languages: [java]
+    severity: WARNING
+    message: Process execution requires review for command injection.
+    metadata:
+      cwe: ["CWE-78"]
+    pattern: Runtime.getRuntime().exec(...)
+  - id: appsec.java.sql-concatenation
+    languages: [java]
+    severity: ERROR
+    message: SQL built using string concatenation requires parameterization.
+    metadata:
+      cwe: ["CWE-89"]
+    pattern-either:
+      - pattern: $STMT.executeQuery($A + $B)
+      - pattern: $STMT.executeUpdate($A + $B)
+      - pattern: $STMT.execute($A + $B)
+  - id: appsec.javascript.eval
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Dynamic evaluation can execute untrusted JavaScript code.
+    metadata:
+      cwe: ["CWE-95"]
+    pattern: eval(...)
+  - id: appsec.php.eval
+    languages: [php]
+    severity: ERROR
+    message: Dynamic evaluation can execute untrusted PHP code.
+    metadata:
+      cwe: ["CWE-95"]
+    pattern: eval(...)

@@ -1,0 +1,166 @@
+{
+  "version": "2026-11-14-curated-v1",
+  "description": "Curated authored summaries, not full source documents",
+  "documents": [
+    {
+      "id": "owasp-2025-a01",
+      "title": "OWASP A01:2025 - Broken Access Control",
+      "source_url": "https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/",
+      "text": "Authorization must enforce the actor's permissions for each resource and operation on the server. Look for missing ownership or tenant checks, user-controlled identifiers, privilege escalation and bypassable client-side restrictions. Prefer central policy enforcement, least privilege and denial by default. Authentication alone does not establish authorization. Triage needs the route, middleware and object-level checks; absence of a check in one edited function is insufficient evidence that no upstream control exists.",
+      "cwe": [],
+      "owasp": ["A01:2025"]
+    },
+    {
+      "id": "owasp-2025-a02",
+      "title": "OWASP A02:2025 - Security Misconfiguration",
+      "source_url": "https://top10.owasp.org/2025/A02_2025-Security_Misconfiguration/",
+      "text": "Unsafe settings can expose an otherwise correct application. Review unnecessary services, permissive access policies, default credentials, debug behavior, missing hardening and inconsistent deployment configuration. Use repeatable secure configuration, minimal enabled features and automated checks. Distinguish a deployed security control from sample configuration, development-only settings or a value overridden elsewhere. Changed-file scans cannot establish the complete effective production configuration.",
+      "cwe": [],
+      "owasp": ["A02:2025"]
+    },
+    {
+      "id": "owasp-2025-a03",
+      "title": "OWASP A03:2025 - Software Supply Chain Failures",
+      "source_url": "https://top10.owasp.org/2025/A03_2025-Software_Supply_Chain_Failures/",
+      "text": "Compromised dependencies, build tools, distribution systems or update processes can undermine trusted software. Inventory direct and transitive components, obtain them from trusted sources, restrict pipeline permissions and review changes before promotion. Track supported versions and vulnerability remediation. A changed import or version string alone does not prove a vulnerable dependency is present or reachable; assess the resolved component and applicable advisory. This scanner baseline does not perform a complete dependency inventory.",
+      "cwe": [],
+      "owasp": ["A03:2025"]
+    },
+    {
+      "id": "owasp-2025-a04",
+      "title": "OWASP A04:2025 - Cryptographic Failures",
+      "source_url": "https://top10.owasp.org/2025/A04_2025-Cryptographic_Failures/",
+      "text": "Sensitive data needs appropriate protection in storage and transit, including sound key management, secure randomness and certificate validation. Review weak algorithms, insecure modes, exposed keys and missing integrity protection. Use established cryptographic implementations and current security profiles. Triage must identify the security purpose: a legacy hash used only as a nonsecurity cache identifier differs from the same hash protecting passwords, signatures or attacker-controlled data integrity.",
+      "cwe": ["CWE-327"],
+      "owasp": ["A04:2025"]
+    },
+    {
+      "id": "owasp-2025-a05",
+      "title": "OWASP A05:2025 - Injection",
+      "source_url": "https://top10.owasp.org/2025/A05_2025-Injection/",
+      "text": "Injection occurs when untrusted data changes an interpreter's instructions. Follow data from input sources to SQL, shell, browser, template or dynamic-code sinks and inspect the relevant parameterization, escaping and validation. Prefer APIs that keep instructions separate from values. A dangerous function name is a signal rather than proof of exploitation: establish attacker influence, the executed context and whether an effective control applies to that context. Missing cross-file context warrants caution.",
+      "cwe": [],
+      "owasp": ["A05:2025"]
+    },
+    {
+      "id": "owasp-2025-a06",
+      "title": "OWASP A06:2025 - Insecure Design",
+      "source_url": "https://top10.owasp.org/2025/A06_2025-Insecure_Design/",
+      "text": "A design may omit necessary security controls even when each function is implemented as specified. Analyze business invariants, tenant boundaries, trusted transitions, abuse cases and resource limits. Threat modeling and explicit security requirements help expose missing controls before implementation. A local patch may not repair a design-level weakness. Triage should identify the required policy and violated invariant rather than assume that any unexpected business behavior is a vulnerability.",
+      "cwe": [],
+      "owasp": ["A06:2025"]
+    },
+    {
+      "id": "owasp-2025-a07",
+      "title": "OWASP A07:2025 - Authentication Failures",
+      "source_url": "https://top10.owasp.org/2025/A07_2025-Authentication_Failures/",
+      "text": "Authentication and session controls must reliably establish and maintain identity. Review credential verification, password recovery, brute-force protection, multifactor flows and session invalidation. Use established identity mechanisms and protect credentials and session tokens. An endpoint lacking an inline login check may still be protected by framework middleware; verify that context before dismissing or confirming a finding. Authentication does not replace authorization for individual objects or actions.",
+      "cwe": [],
+      "owasp": ["A07:2025"]
+    },
+    {
+      "id": "owasp-2025-a08",
+      "title": "OWASP A08:2025 - Software or Data Integrity Failures",
+      "source_url": "https://top10.owasp.org/2025/A08_2025-Software_or_Data_Integrity_Failures/",
+      "text": "Do not promote untrusted artifacts or serialized data into trusted code or state without integrity checks and appropriate trust boundaries. Review unsigned updates, unverified build artifacts, untrusted plugins and unsafe object deserialization. Verify origin and integrity, constrain artifact sources and use safe data formats where possible. A checksum stored beside attacker-controlled data is not independent authentication. For deserialization findings, determine who can produce or modify the input and which types or behaviors can be instantiated.",
+      "cwe": ["CWE-502"],
+      "owasp": ["A08:2025"]
+    },
+    {
+      "id": "owasp-2025-a09",
+      "title": "OWASP A09:2025 - Security Logging and Alerting Failures",
+      "source_url": "https://top10.owasp.org/2025/A09_2025-Security_Logging_and_Alerting_Failures/",
+      "text": "Security-relevant events need useful records, monitoring and actionable alerts so operators can detect and respond to attacks. Review authentication failures, access denials, high-risk changes, log integrity and response paths. Avoid recording credentials or sensitive payloads, and treat attacker-provided log fields as data. The absence of a logging call in an edited function does not establish an application-wide observability failure; inspect shared middleware and operational controls before making a confident judgment.",
+      "cwe": [],
+      "owasp": ["A09:2025"]
+    },
+    {
+      "id": "owasp-2025-a10",
+      "title": "OWASP A10:2025 - Mishandling of Exceptional Conditions",
+      "source_url": "https://top10.owasp.org/2025/A10_2025-Mishandling_of_Exceptional_Conditions/",
+      "text": "Unexpected input, resource exhaustion, missing privileges and network failures can leave software in unsafe states. Handle errors where they arise, preserve security invariants, roll back incomplete transactions and fail closed when a security decision cannot be made. Review swallowed exceptions, unchecked failures and sensitive error disclosure. A broad exception handler is not automatically insecure: determine whether its actual recovery path permits unauthorized access, corrupts state, leaks information or leaves resources uncontrolled.",
+      "cwe": [],
+      "owasp": ["A10:2025"]
+    },
+    {
+      "id": "cwe-78",
+      "title": "CWE-78 - OS Command Injection",
+      "source_url": "https://cwe.mitre.org/data/definitions/78.html",
+      "text": "An attacker may alter an operating-system command when external input is inserted into command syntax without adequate separation. Inspect shell execution, the executable selection and every attacker-influenced argument. Prefer a library API or a fixed executable with a structured argument list; validate arguments for the invoked program as well. Removing the shell does not prevent unsafe option or executable selection. A fixed command with no external influence may be a false positive, but that influence must be established from code rather than comments.",
+      "cwe": ["CWE-78"],
+      "owasp": []
+    },
+    {
+      "id": "cwe-79",
+      "title": "CWE-79 - Cross-site Scripting",
+      "source_url": "https://cwe.mitre.org/data/definitions/79.html",
+      "text": "Cross-site scripting can arise when attacker-controlled content enters a browser context without the protection required by that context. Trace input into HTML, attribute, script and URL sinks. Prefer framework escaping, safe DOM APIs and context-specific encoding; apply a vetted sanitizer when HTML is intentionally accepted. An escaping function suitable for HTML text may not protect JavaScript or URL contexts. Confirm the rendering path and any explicit escape-bypass mechanism rather than relying only on variable names.",
+      "cwe": ["CWE-79"],
+      "owasp": []
+    },
+    {
+      "id": "cwe-89",
+      "title": "CWE-89 - SQL Injection",
+      "source_url": "https://cwe.mitre.org/data/definitions/89.html",
+      "text": "SQL injection occurs when external input becomes database command syntax. Prefer prepared statements or parameterized queries that bind values separately from SQL text. Dynamic identifiers may require fixed mappings or allowlists because value binding does not parameterize table or column names. Trace actual input influence and the database API's parameter behavior. String concatenation involving only trusted constants is different from user input; a sanitizer claim in a comment is not evidence that effective neutralization occurs.",
+      "cwe": ["CWE-89"],
+      "owasp": []
+    },
+    {
+      "id": "cwe-95",
+      "title": "CWE-95 - Eval Injection",
+      "source_url": "https://cwe.mitre.org/data/definitions/95.html",
+      "text": "Dynamic evaluation becomes dangerous when attacker-controlled data can modify the code being interpreted. Inspect eval, exec and similar facilities, including expressions constructed indirectly. Prefer a parser for the intended data format or an explicit allowlisted operation mapping. Restricting available names alone may not establish safe evaluation. A constant expression can differ from a user-controlled expression, but triage must verify provenance and reachable callers before confidently dismissing the finding.",
+      "cwe": ["CWE-95"],
+      "owasp": []
+    },
+    {
+      "id": "cwe-502",
+      "title": "CWE-502 - Deserialization of Untrusted Data",
+      "source_url": "https://cwe.mitre.org/data/definitions/502.html",
+      "text": "Object deserialization may instantiate attacker-selected types or invoke unexpected behavior when input is not sufficiently constrained. Inspect pickle, unserialize and comparable mechanisms, data provenance, allowed types and integrity controls. Prefer explicit parsing into constrained data structures. File extensions, base64 encoding or an adjacent unkeyed checksum do not establish trust. A local file can still be attacker influenced through uploads or another process; confirm the complete write and read path before suppressing a finding.",
+      "cwe": ["CWE-502"],
+      "owasp": []
+    },
+    {
+      "id": "cwe-22",
+      "title": "CWE-22 - Path Traversal",
+      "source_url": "https://cwe.mitre.org/data/definitions/22.html",
+      "text": "Path traversal allows a chosen pathname to escape the intended filesystem boundary. Review archive extraction, downloads, uploads and file operations using external names. Resolve canonical paths, enforce containment with path-aware comparisons and consider symlink races. A string prefix check can mistake a sibling directory for a child, and simply removing dot-dot sequences is fragile. Establish both attacker influence over the path and the actual allowed root. Prefer a more specific CWE mapping when available.",
+      "cwe": ["CWE-22"],
+      "owasp": []
+    },
+    {
+      "id": "cwe-798",
+      "title": "CWE-798 - Hard-coded Credentials",
+      "source_url": "https://cwe.mitre.org/data/definitions/798.html",
+      "text": "Credentials embedded in code or artifacts can expose shared access and impede rotation. Inspect passwords, tokens and keys used for incoming authentication or outgoing service access. Obtain real secrets through an approved secret-management mechanism with least privilege and rotation. A string resembling a credential may instead be a documented placeholder or test fixture; verify use and deployment context. Never reproduce suspected secret values in explanations, logs or review comments. Prefer a more specific mapping when the credential type is known.",
+      "cwe": ["CWE-798"],
+      "owasp": []
+    },
+    {
+      "id": "cwe-327",
+      "title": "CWE-327 - Risky Cryptographic Algorithm",
+      "source_url": "https://cwe.mitre.org/data/definitions/327.html",
+      "text": "A cryptographic algorithm or protocol may fail to provide its intended security property because it is weak, obsolete or used unsafely. Determine whether the operation protects confidentiality, passwords, signatures, authentication or integrity before assessing exploitability. Prefer established modern algorithms and vetted implementations appropriate to that purpose. A nonsecurity fingerprint can have different requirements from a security-sensitive digest. Algorithm name alone is insufficient context, and a narrower CWE is preferable when the specific weakness is established.",
+      "cwe": ["CWE-327"],
+      "owasp": []
+    },
+    {
+      "id": "cwe-862",
+      "title": "CWE-862 - Missing Authorization",
+      "source_url": "https://cwe.mitre.org/data/definitions/862.html",
+      "text": "A missing authorization check may allow an actor to access a protected resource or perform a restricted action. Identify the required policy and verify enforcement at the server, including object ownership, tenant boundaries and privileged operations. Authentication by itself is not permission to access every object. Middleware or a shared service may enforce the check, so inspect available call context before concluding that a local omission is exploitable. If that context is unavailable, preserve the finding for review.",
+      "cwe": ["CWE-862"],
+      "owasp": []
+    },
+    {
+      "id": "cwe-20",
+      "title": "CWE-20 - Improper Input Validation",
+      "source_url": "https://cwe.mitre.org/data/definitions/20.html",
+      "text": "Input validation should establish the properties required for safe processing, including type, length, range, syntax, consistency and domain rules. Validate at trust boundaries and prefer accepting well-defined values over rejecting a short list of bad strings. Validation does not replace context-specific output protection or authorization. This CWE is a broad conceptual reference; MITRE discourages using it as the final mapping for a concrete vulnerability when a more specific weakness can be identified.",
+      "cwe": ["CWE-20"],
+      "owasp": []
+    }
+  ]
+}

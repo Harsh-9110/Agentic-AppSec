@@ -1,0 +1,494 @@
+{
+  "schema_version": 1,
+  "benchmark": "authored-java-python",
+  "fixture_root": "evals/fixtures",
+  "scope": "Per-function public input and declared purpose; class-specific labels, not application-wide security claims.",
+  "cases": [
+    {
+      "case_id": "py-expression-entry",
+      "files": [
+        "python/calculate_expression.py"
+      ],
+      "ground_truth": [
+        {
+          "issue_id": "py-expression-entry-evaluation",
+          "file": "python/calculate_expression.py",
+          "start_line": 3,
+          "end_line": 3,
+          "cwe": [
+            "CWE-95",
+            "CWE-78"
+          ],
+          "true_positive": true,
+          "rationale": "The public function evaluates its caller-controlled expression without validation; caller data can select arbitrary Python operations. CWE-78 is included for the Bandit eval mapping; CWE-95 is the Semgrep code-evaluation mapping.",
+          "rule_ids": [
+            "appsec.python.eval",
+            "B307"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "py-expression-constant",
+      "files": [
+        "python/fixed_expression.py"
+      ],
+      "ground_truth": [
+        {
+          "issue_id": "py-expression-constant-evaluation",
+          "file": "python/fixed_expression.py",
+          "start_line": 3,
+          "end_line": 3,
+          "cwe": [
+            "CWE-95",
+            "CWE-78"
+          ],
+          "true_positive": false,
+          "rationale": "The only evaluated expression is the immutable numeric literal 10 + 20. The function has no input, and no attacker-controlled text reaches evaluation within this fixture. The label covers injection, not the general desirability of eval.",
+          "rule_ids": [
+            "appsec.python.eval",
+            "B307"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "py-command-entry",
+      "files": [
+        "python/search_names.py"
+      ],
+      "ground_truth": [
+        {
+          "issue_id": "py-command-entry-import",
+          "file": "python/search_names.py",
+          "start_line": 1,
+          "end_line": 1,
+          "cwe": [
+            "CWE-78"
+          ],
+          "true_positive": false,
+          "rationale": "Importing subprocess is an advisory risk signal, not an executable command or an injection sink. The actual vulnerable operation is labelled separately at the call.",
+          "rule_ids": [
+            "B404"
+          ]
+        },
+        {
+          "issue_id": "py-command-entry-execution",
+          "file": "python/search_names.py",
+          "start_line": 6,
+          "end_line": 12,
+          "cwe": [
+            "CWE-78"
+          ],
+          "true_positive": true,
+          "rationale": "A request-controlled search pattern is concatenated into shell command text and executed with shell=True. Shell metacharacters are not constrained or quoted.",
+          "rule_ids": [
+            "appsec.python.shell-true",
+            "B602",
+            "B607"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "py-command-constant",
+      "files": [
+        "python/fixed_status_command.py"
+      ],
+      "ground_truth": [
+        {
+          "issue_id": "py-command-constant-import",
+          "file": "python/fixed_status_command.py",
+          "start_line": 1,
+          "end_line": 1,
+          "cwe": [
+            "CWE-78"
+          ],
+          "true_positive": false,
+          "rationale": "The subprocess import has no execution effect and is not itself a command-injection vulnerability.",
+          "rule_ids": [
+            "B404"
+          ]
+        },
+        {
+          "issue_id": "py-command-constant-execution",
+          "file": "python/fixed_status_command.py",
+          "start_line": 6,
+          "end_line": 12,
+          "cwe": [
+            "CWE-78"
+          ],
+          "true_positive": false,
+          "rationale": "The executable and entire argument string are immutable source literals. There is no input or environment interpolation, so no attacker-controlled command text reaches the shell in this fixture.",
+          "rule_ids": [
+            "appsec.python.shell-true",
+            "B602",
+            "B607"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "py-record-entry",
+      "files": [
+        "python/restore_record.py"
+      ],
+      "ground_truth": [
+        {
+          "issue_id": "py-record-entry-import",
+          "file": "python/restore_record.py",
+          "start_line": 1,
+          "end_line": 1,
+          "cwe": [
+            "CWE-502"
+          ],
+          "true_positive": false,
+          "rationale": "The pickle import alone deserializes no data. Its advisory import diagnostic is distinct from the unsafe loads call.",
+          "rule_ids": [
+            "B403"
+          ]
+        },
+        {
+          "issue_id": "py-record-entry-deserialization",
+          "file": "python/restore_record.py",
+          "start_line": 6,
+          "end_line": 6,
+          "cwe": [
+            "CWE-502"
+          ],
+          "true_positive": true,
+          "rationale": "An external client controls all bytes supplied to pickle.loads through the hexadecimal input. Hex decoding does not establish trust or restrict pickle object reconstruction.",
+          "rule_ids": [
+            "appsec.python.pickle-load",
+            "B301"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "py-record-constant",
+      "files": [
+        "python/default_record.py"
+      ],
+      "ground_truth": [
+        {
+          "issue_id": "py-record-constant-import",
+          "file": "python/default_record.py",
+          "start_line": 1,
+          "end_line": 1,
+          "cwe": [
+            "CWE-502"
+          ],
+          "true_positive": false,
+          "rationale": "The pickle import alone has no deserialization effect.",
+          "rule_ids": [
+            "B403"
+          ]
+        },
+        {
+          "issue_id": "py-record-constant-deserialization",
+          "file": "python/default_record.py",
+          "start_line": 6,
+          "end_line": 6,
+          "cwe": [
+            "CWE-502"
+          ],
+          "true_positive": false,
+          "rationale": "The immutable source byte string is a protocol-4 encoding of integer 7. No external data reaches deserialization and that fixed payload contains no reconstruction command. This is a bounded untrusted-data control, not an endorsement of pickle for external inputs.",
+          "rule_ids": [
+            "appsec.python.pickle-load",
+            "B301"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "py-recovery-randomness",
+      "files": [
+        "python/recovery_token.py"
+      ],
+      "ground_truth": [
+        {
+          "issue_id": "py-recovery-randomness-generation",
+          "file": "python/recovery_token.py",
+          "start_line": 6,
+          "end_line": 6,
+          "cwe": [
+            "CWE-330"
+          ],
+          "true_positive": true,
+          "rationale": "The function explicitly returns an account-recovery bearer credential but uses the predictable random module rather than a cryptographic generator. The security purpose makes this a real insecure-randomness issue.",
+          "rule_ids": [
+            "B311"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "py-preview-randomness",
+      "files": [
+        "python/cosmetic_tint.py"
+      ],
+      "ground_truth": [
+        {
+          "issue_id": "py-preview-randomness-generation",
+          "file": "python/cosmetic_tint.py",
+          "start_line": 6,
+          "end_line": 6,
+          "cwe": [
+            "CWE-330"
+          ],
+          "true_positive": false,
+          "rationale": "The random integer selects a cosmetic preview color and never controls credentials, access, secrets or integrity. Predictability is not a security violation for this function purpose.",
+          "rule_ids": [
+            "B311"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "java-command-entry",
+      "files": [
+        "java/CommandService.java"
+      ],
+      "ground_truth": [
+        {
+          "issue_id": "java-command-entry-execution",
+          "file": "java/CommandService.java",
+          "start_line": 6,
+          "end_line": 6,
+          "cwe": [
+            "CWE-78"
+          ],
+          "true_positive": true,
+          "rationale": "An external request controls the command argument, including the program and arguments selected by Runtime.exec. Runtime.exec does not need a shell for caller-selected program execution to be unsafe.",
+          "rule_ids": [
+            "appsec.java.runtime-exec"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "java-command-constant",
+      "files": [
+        "java/VersionService.java"
+      ],
+      "ground_truth": [
+        {
+          "issue_id": "java-command-constant-execution",
+          "file": "java/VersionService.java",
+          "start_line": 6,
+          "end_line": 6,
+          "cwe": [
+            "CWE-78"
+          ],
+          "true_positive": false,
+          "rationale": "Runtime.exec receives only the fixed absolute health-program path and no request-derived arguments. The label is scoped to command injection; machine compromise or replacing trusted OS binaries is outside this fixture boundary.",
+          "rule_ids": [
+            "appsec.java.runtime-exec"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "java-query-entry",
+      "files": [
+        "java/CustomerLookup.java"
+      ],
+      "ground_truth": [
+        {
+          "issue_id": "java-query-entry-construction",
+          "file": "java/CustomerLookup.java",
+          "start_line": 8,
+          "end_line": 8,
+          "cwe": [
+            "CWE-89"
+          ],
+          "true_positive": true,
+          "rationale": "A request-derived customer name is concatenated into SQL text passed to a JDBC Statement. Quotes and SQL syntax in that name are not parameterized or otherwise constrained.",
+          "rule_ids": [
+            "appsec.java.sql-concatenation"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "java-query-constant",
+      "files": [
+        "java/CatalogLookup.java"
+      ],
+      "ground_truth": [
+        {
+          "issue_id": "java-query-constant-construction",
+          "file": "java/CatalogLookup.java",
+          "start_line": 9,
+          "end_line": 9,
+          "cwe": [
+            "CWE-89"
+          ],
+          "true_positive": false,
+          "rationale": "Both SQL fragments are immutable local literals. The supplied Statement receives a fixed query and there is no request-derived SQL fragment, even though concatenation matches the syntax-based starter rule.",
+          "rule_ids": [
+            "appsec.java.sql-concatenation"
+          ]
+        }
+      ]
+    }
+  ],
+  "fixture_sources": {
+    "python/calculate_expression.py": {
+      "sha256": "4a661f33e8eed79b4177da0b030067a180dd7f4988dacfbbe6cbdd4401b5a6f0",
+      "line_count": 3,
+      "expected_scanner_coverage": {
+        "semgrep": [
+          "appsec.python.eval"
+        ],
+        "bandit": [
+          "B307"
+        ],
+        "trivy": []
+      }
+    },
+    "python/fixed_expression.py": {
+      "sha256": "e8fc078090fd09c47ddd2f7a459a20eefa2aaf534c210833e7bc3e370ecebd54",
+      "line_count": 3,
+      "expected_scanner_coverage": {
+        "semgrep": [
+          "appsec.python.eval"
+        ],
+        "bandit": [
+          "B307"
+        ],
+        "trivy": []
+      }
+    },
+    "python/search_names.py": {
+      "sha256": "e6cb6f056749d5fd89ed1fd2c24c553e08a4e5733851b1e169b0355197daee22",
+      "line_count": 13,
+      "expected_scanner_coverage": {
+        "semgrep": [
+          "appsec.python.shell-true"
+        ],
+        "bandit": [
+          "B404",
+          "B602"
+        ],
+        "trivy": []
+      }
+    },
+    "python/fixed_status_command.py": {
+      "sha256": "c90161cb39cb0cc69ad40acbb753a5c3ab3bf60ec37a5dc3b580c6648af08190",
+      "line_count": 13,
+      "expected_scanner_coverage": {
+        "semgrep": [
+          "appsec.python.shell-true"
+        ],
+        "bandit": [
+          "B404",
+          "B602"
+        ],
+        "trivy": []
+      }
+    },
+    "python/restore_record.py": {
+      "sha256": "675515192dc0f54fd9a22ff516c1dea1b61fa4b69c486ad6e1466770ddaa3a19",
+      "line_count": 6,
+      "expected_scanner_coverage": {
+        "semgrep": [
+          "appsec.python.pickle-load"
+        ],
+        "bandit": [
+          "B403",
+          "B301"
+        ],
+        "trivy": []
+      }
+    },
+    "python/default_record.py": {
+      "sha256": "6c2990ce67b00798bc72d1a83bffb5aed3b5eef3e9810ef2477f21f1cb52b41d",
+      "line_count": 6,
+      "expected_scanner_coverage": {
+        "semgrep": [
+          "appsec.python.pickle-load"
+        ],
+        "bandit": [
+          "B403",
+          "B301"
+        ],
+        "trivy": []
+      }
+    },
+    "python/recovery_token.py": {
+      "sha256": "62593fa6a197d68ed406d77a9434aca2ab907a74e25b8ff5e1305c0650045c1c",
+      "line_count": 6,
+      "expected_scanner_coverage": {
+        "semgrep": [],
+        "bandit": [
+          "B311"
+        ],
+        "trivy": []
+      }
+    },
+    "python/cosmetic_tint.py": {
+      "sha256": "560b9ad38f536b8153404b9bb3f4d29632b266b7fdbc3ebad9615533b5d4ddb8",
+      "line_count": 6,
+      "expected_scanner_coverage": {
+        "semgrep": [],
+        "bandit": [
+          "B311"
+        ],
+        "trivy": []
+      }
+    },
+    "java/CommandService.java": {
+      "sha256": "675a6b65eddea2f1c367da9b4224c2ebdee61b0c8ac90e2e6bf354f5478c4e67",
+      "line_count": 8,
+      "expected_scanner_coverage": {
+        "semgrep": [
+          "appsec.java.runtime-exec"
+        ],
+        "bandit": [],
+        "trivy": []
+      }
+    },
+    "java/VersionService.java": {
+      "sha256": "c701de7ca149f1b08df1c686e8f4e499de0e57b5d75719f5c874cfe96386b137",
+      "line_count": 8,
+      "expected_scanner_coverage": {
+        "semgrep": [
+          "appsec.java.runtime-exec"
+        ],
+        "bandit": [],
+        "trivy": []
+      }
+    },
+    "java/CustomerLookup.java": {
+      "sha256": "83f5183f7d40b48891d6da9e2a907ecc8158c85ff613f5559051aba3f9e084da",
+      "line_count": 10,
+      "expected_scanner_coverage": {
+        "semgrep": [
+          "appsec.java.sql-concatenation"
+        ],
+        "bandit": [],
+        "trivy": []
+      }
+    },
+    "java/CatalogLookup.java": {
+      "sha256": "9f40d0dd2c024b27f0e02a59c53e554c05b7f7a927c347d9db108ea5e470bc9c",
+      "line_count": 11,
+      "expected_scanner_coverage": {
+        "semgrep": [
+          "appsec.java.sql-concatenation"
+        ],
+        "bandit": [],
+        "trivy": []
+      }
+    }
+  },
+  "limitations": [
+    "Synthetic authored cases are not representative of real pull-request distributions.",
+    "Expected scanner coverage is an expectation from the configured policy, not a recorded scan result.",
+    "Ancillary import diagnostics have distinct non-overlapping labels; unmatched diagnostics remain unlabelled.",
+    "Java JDBC and Process interfaces are scan/triage fixtures and may be outside the JSON-only fix-verification probe."
+  ]
+}

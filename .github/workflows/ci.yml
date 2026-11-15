@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install development tools and Python scanners
+        run: python -m pip install '.[dev,scanners,mcp,ai,workflow,tracing,eval]'
+      - name: Lint
+        run: ruff check app mcp_server tests evals
+      - name: Check workflow metadata and trusted inline scripts
+        run: |
+          python - <<'PY'
+          from scripts.verify_phase5 import workflow_checks
+          result = workflow_checks()
+          print(result)
+          if result["status"] != "passed":
+              raise SystemExit(1)
+          PY
+      - name: Unit and scanner adapter tests
+        run: pytest -q
+      - name: Durable LangGraph interrupt and resume integration
+        run: python -m unittest tests.test_graph_integration -v
+      - name: Measure the authored scanner benchmark
+        # No model credentials; these are actual scanner baseline measurements.
+        run: python -m evals --benchmark authored --mode scan --scanners semgrep bandit --output-dir /tmp/appsec-evals
+      - name: Build the scan and triage runtime image
+        run: docker build -f docker/Dockerfile -t agentic-appsec-copilot:ci .
+      - name: Exercise all three scanners without network
+        shell: bash
+        run: |
+          set +e
+          docker run --rm --network none --read-only --tmpfs /tmp:rw,nosuid,nodev,size=256m,mode=1777 \
+            --cap-drop ALL --security-opt no-new-privileges:true --pids-limit 128 --memory 2g \
+            --cpus 2 --mount type=bind,source="$PWD/tests/fixtures",target=/fixtures,readonly \
+            agentic-appsec-copilot:ci python -m app.cli scan --root /fixtures \
+            --changed vulnerable.py Dockerfile
+          scanner_exit=$?
+          # Exit 1 means tools completed and found vulnerabilities; 2 means failure.
+          test "$scanner_exit" -eq 1
+      - name: Build trusted patch-verification image
+        run: docker build -f docker/sandbox.Dockerfile -t agentic-appsec-sandbox:0.3.0 .
+      - name: Docker regression and re-scan verification
+        run: python -m unittest tests.test_sandbox_integration -v
