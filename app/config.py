@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     allowed_repositories: list[str] = Field(min_length=1)
     data_dir: Path = Path(".data")
     scan_timeout_seconds: int = Field(default=120, ge=1, le=600)
+    scanner_concurrency: int = Field(default=3, ge=1, le=3)
+    semgrep_max_memory_mb: int = Field(default=512, ge=64, le=4096)
     max_pending_jobs: int = Field(default=100, ge=1, le=10000)
     worker_poll_seconds: float = Field(default=0.25, ge=0.01, le=10)
     max_webhook_bytes: int = Field(default=1048576, ge=1024, le=25 * 1048576)

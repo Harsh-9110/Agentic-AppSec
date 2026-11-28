@@ -19,4 +19,10 @@ evals
 tests
 *.zip
 *.log
+*.pem
+*.key
+*.sqlite*
+*.db
+.DS_Store
+Thumbs.db
 

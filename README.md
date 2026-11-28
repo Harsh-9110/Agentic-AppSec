@@ -1,5 +1,35 @@
 # Agentic AppSec Copilot
 
+## Deploy a free public API demo
+
+This is a **Python FastAPI backend**, with a SQLite queue and Semgrep, Bandit and
+Trivy scanners. There is no separate frontend or static output directory; the
+interactive API interface is `/docs`, and `/` redirects there.
+
+Use **Render Free with Docker** for a small public demonstration. The root
+[`Dockerfile`](Dockerfile), [`render.yaml`](render.yaml) and
+[`scripts/start-render.sh`](scripts/start-render.sh) provide a nonroot,
+single-worker service on Render's `PORT`. The free profile runs scanners one at
+a time, lowers Semgrep's per-file memory limit and omits optional AI packages.
+The existing `docker/Dockerfile` remains the full local-development image.
+
+Follow the **[beginner deployment guide](docs/DEPLOY_RENDER.md)** to update
+GitHub, connect Render, enter environment variables, configure a webhook and
+test your live link. See [local validation](docs/deployment-validation.md) for
+what was actually checked.
+
+**Free-plan limits:** 512 MB memory can still be insufficient for scans, the
+service sleeps after 15 idle minutes, and SQLite reports/jobs disappear on
+sleep, restart or redeploy. This profile keeps Claude triage, fix verification,
+graph approvals, comments and tracing disabled. The full Phase 6 workflow needs
+more resources, persistent storage, a Docker host and separately billed model
+access. A successful `/healthz` check alone does not prove scanners work.
+
+Secrets are already read from environment variables. Set them in the hosting
+dashboard or a local untracked `.env`; `.env.example` contains no credentials.
+
+## Project details
+
 A human-approved pull-request security copilot with signed PR scanning, Chroma-backed triage, sandbox repair candidates, independent review, persistent LangGraph execution, human approval, redacted Langfuse tracing, GitHub Actions triggering and a reproducible evaluation harness. The Phase 6 harness was run here; scanner/source/runtime availability blocked security-effectiveness measurements. Recorded failures and unavailable values are included rather than invented benchmark scores.
 
 This version accepts explicit human decisions and resumes the workflow. Approval records a decision on exact reviewed bytes; repository branch, commit and merge operations remain absent. GitHub review comments use a separate optional comment credential.

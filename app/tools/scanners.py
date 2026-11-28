@@ -244,14 +244,17 @@ def _selected(scanner: str, changed_files: list[str]) -> list[str]:
     ]
 
 
-def _command(scanner: str, snapshot: Path, selected: list[str], workdir: Path) -> list[str]:
+def _command(
+    scanner: str, snapshot: Path, selected: list[str], workdir: Path, *,
+    max_memory_mb: int = 512,
+) -> list[str]:
     targets = [str(snapshot / file) for file in selected]
     if scanner == "semgrep":
         return [
             "semgrep", "scan", "--config", str(_RULES_PATH), "--json", "--quiet",
             "--metrics=off", "--disable-version-check", "--disable-nosem",
             "--no-git-ignore", "--no-rewrite-rule-ids", "--jobs", "1",
-            "--timeout", "20", "--max-memory", "512", *targets,
+            "--timeout", "20", "--max-memory", str(max_memory_mb), *targets,
         ]
     if scanner == "bandit":
         return ["bandit", "--quiet", "--format", "json", "--ignore-nosec", *targets]
@@ -274,7 +277,8 @@ _PARSERS: dict[str, Callable[[str, Path, list[str]], list[Finding]]] = {
 
 
 def _scan(
-    scanner: str, root: Path, changed_files: list[str], timeout_seconds: int
+    scanner: str, root: Path, changed_files: list[str], timeout_seconds: int, *,
+    max_memory_mb: int = 512,
 ) -> ScannerResult:
     start = time.monotonic()
     name = ScannerName(scanner)
@@ -306,7 +310,8 @@ def _scan(
                         _TRIVY_SUPPRESSION.sub(r"\1appsec", contents).encode("utf-8")
                     )
             process: ProcessResult = run_process(
-                _command(scanner, snapshot, selected, workdir), cwd=workdir,
+                _command(scanner, snapshot, selected, workdir, max_memory_mb=max_memory_mb),
+                cwd=workdir,
                 timeout_seconds=timeout_seconds, env=_safe_environment(workdir),
             )
             if process.returncode not in ({0} if scanner == "trivy" else {0, 1}):
@@ -330,9 +335,14 @@ def _scan(
 
 
 async def run_semgrep(
-    root: Path, changed_files: list[str], timeout_seconds: int = 120
+    root: Path, changed_files: list[str], timeout_seconds: int = 120, *,
+    max_memory_mb: int = 512,
 ) -> ScannerResult:
-    return await asyncio.to_thread(_scan, "semgrep", root, changed_files, timeout_seconds)
+    if type(max_memory_mb) is not int or not 64 <= max_memory_mb <= 4096:
+        raise ValueError("Semgrep memory limit must be between 64 and 4096 MB")
+    return await asyncio.to_thread(
+        _scan, "semgrep", root, changed_files, timeout_seconds, max_memory_mb=max_memory_mb,
+    )
 
 
 async def run_bandit(
@@ -349,15 +359,29 @@ async def run_trivy(
 
 async def scan_changed_files(
     root: Path, changed_files: list[str], scan_id: str, trace_id: str,
-    timeout_seconds: int = 120,
+    timeout_seconds: int = 120, *, concurrency: int = 3, semgrep_max_memory_mb: int = 512,
 ) -> ScanReport:
-    """Run each scanner over independently isolated copies of selected files."""
+    """Run isolated scanners with an optional cap on simultaneous processes.
+
+    The Semgrep limit controls that scanner's analysis memory; it is not a hard
+    cap on the entire service or other scanner processes.
+    """
+    if type(concurrency) is not int or not 1 <= concurrency <= 3:
+        raise ValueError("Scanner concurrency must be between 1 and 3")
+    if type(semgrep_max_memory_mb) is not int or not 64 <= semgrep_max_memory_mb <= 4096:
+        raise ValueError("Semgrep memory limit must be between 64 and 4096 MB")
     checked = validate_changed_files(root, changed_files)
-    results = await asyncio.gather(
-        run_semgrep(root, checked, timeout_seconds),
-        run_bandit(root, checked, timeout_seconds),
-        run_trivy(root, checked, timeout_seconds),
-    )
+    semaphore = asyncio.Semaphore(concurrency)
+    runners = {"semgrep": run_semgrep, "bandit": run_bandit, "trivy": run_trivy}
+
+    async def run_limited(scanner: str) -> ScannerResult:
+        async with semaphore:
+            # Preserve the existing default adapter contract for external callers.
+            options = ({"max_memory_mb": semgrep_max_memory_mb}
+                       if scanner == "semgrep" and semgrep_max_memory_mb != 512 else {})
+            return await runners[scanner](root, checked, timeout_seconds, **options)
+
+    results = await asyncio.gather(*(run_limited(scanner) for scanner in runners))
     covered = set().union(*(_selected(scanner, checked) for scanner in _PARSERS))
     return ScanReport(
         scan_id=scan_id, trace_id=trace_id, changed_files=checked, results=list(results),

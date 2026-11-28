@@ -165,9 +165,15 @@ class ScanService:
             audit("snapshot_ready", job.trace_id, scan_id=job.scan_id,
                   head_sha=snapshot.head_sha, changed_files=len(snapshot.changed_files),
                   excluded_files=len(snapshot.excluded_files))
+            scanner_options: dict[str, int] = {}
+            if self.settings.scanner_concurrency != 3:
+                scanner_options["concurrency"] = self.settings.scanner_concurrency
+            if self.settings.semgrep_max_memory_mb != 512:
+                scanner_options["semgrep_max_memory_mb"] = self.settings.semgrep_max_memory_mb
             report = await scan_changed_files(
                 Path(folder), snapshot.changed_files, job.scan_id, job.trace_id,
                 timeout_seconds=self.settings.scan_timeout_seconds,
+                **scanner_options,
             )
             report = report.model_copy(update={
                 "excluded_files": sorted(set(report.excluded_files + snapshot.excluded_files)),

@@ -1,0 +1,41 @@
+# Free public API demo only: /data is ephemeral; scanners can exceed 512 MB.
+services:
+  - type: web
+    name: agentic-appsec-copilot
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    envVars:
+      - key: APPSEC_WEBHOOK_SECRET
+        generateValue: true
+      - key: APPSEC_API_TOKEN
+        generateValue: true
+      - key: APPSEC_GITHUB_TOKEN
+        sync: false
+      - key: APPSEC_ALLOWED_REPOSITORIES
+        value: '["Harsh-9110/Agentic-AppSec"]'
+      - key: APPSEC_DATA_DIR
+        value: /data
+      - key: APPSEC_SCAN_TIMEOUT_SECONDS
+        value: "300"
+      - key: APPSEC_MAX_PENDING_JOBS
+        value: "5"
+      - key: APPSEC_SCANNER_CONCURRENCY
+        value: "1"
+      - key: APPSEC_SEMGREP_MAX_MEMORY_MB
+        value: "128"
+      - key: APPSEC_TRIAGE_ENABLED
+        value: "false"
+      - key: APPSEC_FIXES_ENABLED
+        value: "false"
+      - key: APPSEC_GRAPH_ENABLED
+        value: "false"
+      - key: APPSEC_POST_COMMENTS_ENABLED
+        value: "false"
+      - key: APPSEC_TRACING_ENABLED
+        value: "false"

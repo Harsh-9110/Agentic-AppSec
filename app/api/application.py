@@ -9,6 +9,7 @@ from typing import Annotated
 from typing import Any
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi.responses import RedirectResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.audit import audit, configure_audit_logging
@@ -97,6 +98,10 @@ def create_app(settings: Settings, runner: Runner | None = None, workflow: Any |
             raise HTTPException(status_code=429, detail="Scan queue is full", headers={"Retry-After": "30"}) from exc
         audit("scan_duplicate" if duplicate else "scan_queued", job.trace_id, scan_id=job.scan_id)
         return AcceptedScan(scan_id=job.scan_id, trace_id=job.trace_id, status=job.status, duplicate=duplicate)
+
+    @app.get("/", include_in_schema=False)
+    async def home() -> RedirectResponse:
+        return RedirectResponse(url="/docs")
 
     @app.get("/healthz")
     async def health() -> dict[str, str]:
