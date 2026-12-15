@@ -1,0 +1,25 @@
+[Unit]
+Description=Agentic AppSec API and scan worker
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=simple
+User=appsec
+Group=appsec
+SupplementaryGroups=docker
+WorkingDirectory=/opt/agentic-appsec
+EnvironmentFile=/etc/agentic-appsec/app.env
+Environment=PATH=/opt/agentic-appsec/.venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ExecStart=/opt/agentic-appsec/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1 --no-access-log
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/agentic-appsec /tmp
+
+[Install]
+WantedBy=multi-user.target
