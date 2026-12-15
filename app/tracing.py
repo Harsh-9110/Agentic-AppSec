@@ -45,7 +45,7 @@ _EVENTS = frozenset({
 })
 _ENUMS = {
     "scanner": {"semgrep", "bandit", "trivy"},
-    "provider": {"anthropic"},
+    "provider": {"anthropic", "gemini"},
     "verdict": {"true_positive", "false_positive", "approve", "reject", "accepted", "rejected"},
     "action": {"approve", "reject", "approved", "rejected"},
     "status": {"queued", "running", "completed", "partial", "failed", "error", "skipped",

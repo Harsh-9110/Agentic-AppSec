@@ -124,7 +124,23 @@ class LangGraphEngine:
             return node
 
         async def human_approval(state: dict) -> dict:
-            previous = _state(state)
+            # LangGraph 1.x may pass its pending interrupt in node input on
+            # resume. Validate the SDK object and its payload, then exclude
+            # this control metadata from our JSON-only application state.
+            if type(state) is dict and "__interrupt__" in state:
+                embedded = state["__interrupt__"]
+                if type(embedded) not in {tuple, list} or len(embedded) != 1:
+                    raise GraphError("invalid_graph_state")
+                serializer = SafeSerializer()
+                item = serializer.loads_typed(serializer.dumps_typed(embedded[0]))
+                if not hasattr(item, "value") or type(item.value) is not dict:
+                    raise GraphError("invalid_graph_state")
+                previous = _state({key: value for key, value in state.items()
+                                   if key != "__interrupt__"})
+                if _state(item.value) != _state(self.stages.approval_payload(_state(previous))):
+                    raise GraphError("invalid_graph_state")
+            else:
+                previous = _state(state)
             payload = _state(self.stages.approval_payload(_state(previous)))
             # No message or write side effects before this interrupt: the node
             # restarts here on resume. Never catch GraphInterrupt.
