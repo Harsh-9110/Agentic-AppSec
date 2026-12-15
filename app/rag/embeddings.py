@@ -20,7 +20,7 @@ def embed_text(text: str) -> list[float]:
         raise ValueError("embedding input exceeds the bounded text limit")
     tokens = _TOKEN.findall(text.lower())[:4000]
     features = [f"u:{token}" for token in tokens]
-    features.extend(f"b:{left} {right}" for left, right in zip(tokens, tokens[1:]))
+    features.extend(f"b:{left} {right}" for left, right in zip(tokens, tokens[1:], strict=False))
     vector = [0.0] * DIMENSIONS
     for feature, count in Counter(features).items():
         digest = hashlib.sha256(feature.encode("utf-8")).digest()
@@ -36,4 +36,4 @@ def embed_text(text: str) -> list[float]:
 def cosine(left: list[float], right: list[float]) -> float:
     if len(left) != DIMENSIONS or len(right) != DIMENSIONS:
         raise ValueError("incompatible vector dimensions")
-    return max(-1.0, min(1.0, sum(a * b for a, b in zip(left, right))))
+    return max(-1.0, min(1.0, sum(a * b for a, b in zip(left, right, strict=False))))

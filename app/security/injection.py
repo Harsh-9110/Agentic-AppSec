@@ -89,7 +89,7 @@ def _canonical(text: str) -> str:
     text = "".join(value for value in unicodedata.normalize("NFKD", text)
                    if unicodedata.category(value) not in {"Cf", "Mn", "Me", "Cc", "Cs"})
     text = text.translate(_CONFUSABLES).replace("_", " ").replace("-", " ")
-    for word, pattern in zip(_WORDS, _SPELLED):
+    for word, pattern in zip(_WORDS, _SPELLED, strict=False):
         text = pattern.sub(word, text)
     return re.sub(r"[\r\n\t]+", " ", text)
 

@@ -91,7 +91,17 @@ class CorpusRuntimeTests(unittest.TestCase):
         corpus = load_corpus()
         vectors = load_embeddings(corpus)
         self.assertEqual(len(vectors), len(corpus.documents))
-        self.assertEqual(json.loads(EMBEDDINGS_PATH.read_text()), prepare_embeddings(corpus))
+        bundled = json.loads(EMBEDDINGS_PATH.read_text())
+        prepared = prepare_embeddings(corpus)
+        self.assertEqual({key: value for key, value in bundled.items() if key != "records"},
+                         {key: value for key, value in prepared.items() if key != "records"})
+        self.assertEqual([record["id"] for record in bundled["records"]],
+                         [record["id"] for record in prepared["records"]])
+        for old, new in zip(bundled["records"], prepared["records"], strict=True):
+            self.assertEqual(old["document_sha256"], new["document_sha256"])
+            self.assertTrue(all(abs(a - b) <= 1e-12 for a, b in zip(
+                old["embedding"], new["embedding"], strict=True,
+            )))
         self.assertTrue(all(len(vector) == DIMENSIONS for vector in vectors.values()))
 
     def test_preparation_writes_rerunnable_artifacts(self):
@@ -100,7 +110,13 @@ class CorpusRuntimeTests(unittest.TestCase):
             created = write_prepared_artifacts(output=output, manifest_path=manifest)
             corpus = load_corpus(manifest_path=manifest)
             self.assertEqual(created["corpus_sha256"], corpus_digest(corpus))
-            self.assertEqual(load_embeddings(corpus, output), load_embeddings(corpus))
+            generated = load_embeddings(corpus, output)
+            bundled = load_embeddings(corpus)
+            self.assertEqual(set(generated), set(bundled))
+            for identity in generated:
+                self.assertTrue(all(abs(a - b) <= 1e-12 for a, b in zip(
+                    generated[identity], bundled[identity], strict=True,
+                )))
 
     def test_changed_corpus_does_not_match_manifest(self):
         data = json.loads(CORPUS_PATH.read_text())

@@ -35,6 +35,7 @@ include = ["app*", "mcp_server*"]
 "app.tools" = ["*.yaml", "*.yml"]
 "app.rag" = ["data/*.json", "data/*.md"]
 "app.sandbox" = ["*.java"]
+"app.ui" = ["*.html", "*.css", "*.js"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

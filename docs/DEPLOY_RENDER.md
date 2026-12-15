@@ -1,9 +1,9 @@
 # Deploy the free API demo on Render
 
 This project is a **Python FastAPI backend**, with a SQLite job queue, a single
-background worker, and Semgrep/Bandit/Trivy pull-request scanners. Its browser
-interface is the interactive API documentation at `/docs`; there is no separate
-frontend or static output folder.
+background worker, and Semgrep/Bandit/Trivy pull-request scanners. The web
+interface is at `/`, and the interactive API documentation is at `/docs`.
+There is no separate frontend build step.
 
 **Choose Render Free with the Docker runtime.** Render connects to your GitHub
 repository, builds the Linux image containing the scanners, and provides an HTTPS
@@ -211,7 +211,7 @@ Render may add a suffix or use your chosen service name. Always use the URL
 shown on your own service page. The example above is a format, not a URL that
 has already been created for you.
 
-1. Open `https://YOUR-SERVICE.onrender.com/`. It should redirect to `/docs`.
+1. Open `https://YOUR-SERVICE.onrender.com/`. It should show the AppSec web interface.
 2. Open `https://YOUR-SERVICE.onrender.com/healthz`. Expect HTTP `200` and:
 
    ```json

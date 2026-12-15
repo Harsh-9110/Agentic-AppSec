@@ -3,8 +3,9 @@
 ## Deploy a free public API demo
 
 This is a **Python FastAPI backend**, with a SQLite queue and Semgrep, Bandit and
-Trivy scanners. There is no separate frontend or static output directory; the
-interactive API interface is `/docs`, and `/` redirects there.
+Trivy scanners. The web interface at `/` lets you start a PR scan, follow its
+status, inspect findings, and review optional AI and approval stages. It keeps
+tokens in the current browser tab only. The interactive API reference is `/docs`.
 
 Use **Render Free with Docker** for a small public demonstration. The root
 [`Dockerfile`](Dockerfile), [`render.yaml`](render.yaml) and
@@ -346,13 +347,14 @@ Set these fields in `.env`, then run `docker compose up -d api`:
 
 ```dotenv
 APPSEC_TRIAGE_ENABLED=true
-ANTHROPIC_API_KEY=YOUR_ANTHROPIC_API_KEY
-APPSEC_LLM_MODEL=YOUR_ACCOUNT_MODEL_ID_SUPPORTING_FORCED_TOOL_USE
+APPSEC_LLM_PROVIDER=gemini
+GEMINI_API_KEY=YOUR_GEMINI_API_KEY
+APPSEC_LLM_MODEL=gemini-3.5-flash-lite
 ```
 
-The model ID is explicitly configured; unsupported models produce a provider error and retain findings. The application sends the bounded finding, code window and retrieved notes to Claude. It has no executable LLM tools. The Anthropic SDK returns one schema-constrained tool payload, which is strictly validated with Pydantic. The adapter rejects refusal, truncation, extra tool calls, prose-only output, invalid confidence and unexpected fields. This is structured tool output plus local validation, not a claim that every model guarantees valid JSON.
+The model ID is explicitly configured; unsupported models produce a provider error and retain findings. Gemini's free quota depends on the Google AI Studio project and model. The application sends bounded findings, code windows, and retrieved notes to Gemini; Google states that free tier content may be used to improve its products. Do not scan private code with this setting unless that data handling is acceptable. The Gemini REST adapter requests JSON Schema output and validates it with Pydantic. It rejects refusals, truncation, invalid JSON, and unexpected fields. No model call executes code or writes a patch directly.
 
-The SDK client is provider-independent behind `LLMProvider.complete_structured`; alternate providers can implement that interface without changing the triage policy. The production Claude API origin is fixed. Secrets come from environment variables, and prompts/source/API keys are omitted from audit events.
+Claude remains available with `APPSEC_LLM_PROVIDER=anthropic`, `ANTHROPIC_API_KEY`, and a compatible `APPSEC_LLM_MODEL`. Both adapters implement `LLMProvider.complete_structured`; secrets come from environment variables, and prompts/source/API keys are omitted from audit events. AI triage, patch generation, and review still require a persistent host with a Docker daemon for verified fixes; the Render Free profile runs scanners only.
 
 For a local index after installing `.[ai]`:
 

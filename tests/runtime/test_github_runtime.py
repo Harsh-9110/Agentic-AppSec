@@ -188,10 +188,11 @@ class GitHubRuntimeTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(status=status):
                 requests: list[httpx.Request] = []
 
-                def respond(request: httpx.Request) -> httpx.Response:
-                    requests.append(request)
+                def respond(request: httpx.Request, *, _requests=requests,
+                            _status=status) -> httpx.Response:
+                    _requests.append(request)
                     return httpx.Response(
-                        status, headers={"Location": "https://attacker.invalid/steal"},
+                        _status, headers={"Location": "https://attacker.invalid/steal"},
                         text="test-only-token sensitive body",
                     )
 

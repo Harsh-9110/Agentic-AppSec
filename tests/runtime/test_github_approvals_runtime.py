@@ -173,9 +173,10 @@ class GitHubApprovalsRuntimeTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(status=status):
                 requests: list[httpx.Request] = []
 
-                def respond(request: httpx.Request) -> httpx.Response:
-                    requests.append(request)
-                    return httpx.Response(status, headers={"Location": "https://evil.invalid/token"},
+                def respond(request: httpx.Request, *, _requests=requests,
+                            _status=status) -> httpx.Response:
+                    _requests.append(request)
+                    return httpx.Response(_status, headers={"Location": "https://evil.invalid/token"},
                                           text="read-only-token private body")
 
                 async with httpx.AsyncClient(transport=httpx.MockTransport(respond), follow_redirects=True) as client:

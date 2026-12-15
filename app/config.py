@@ -26,6 +26,10 @@ class Settings(BaseSettings):
     worker_poll_seconds: float = Field(default=0.25, ge=0.01, le=10)
     max_webhook_bytes: int = Field(default=1048576, ge=1024, le=25 * 1048576)
     triage_enabled: bool = False
+    llm_provider: str = Field(default="anthropic", pattern=r"^(gemini|anthropic)$")
+    gemini_api_key: SecretStr | None = Field(
+        default=None, validation_alias=AliasChoices("GEMINI_API_KEY", "APPSEC_GEMINI_API_KEY"),
+    )
     anthropic_api_key: SecretStr | None = Field(
         default=None, validation_alias=AliasChoices("ANTHROPIC_API_KEY", "APPSEC_ANTHROPIC_API_KEY"),
     )
@@ -122,8 +126,9 @@ class Settings(BaseSettings):
         if self.fixes_enabled and not self.triage_enabled:
             raise ValueError("APPSEC_TRIAGE_ENABLED must be true when fixes are enabled")
         if self.triage_enabled:
-            if not self.anthropic_api_key or not self.anthropic_api_key.get_secret_value().strip():
-                raise ValueError("ANTHROPIC_API_KEY is required when triage is enabled")
+            key = self.gemini_api_key if self.llm_provider == "gemini" else self.anthropic_api_key
+            if not key or not key.get_secret_value().strip():
+                raise ValueError(f"{self.llm_provider.upper()}_API_KEY is required when triage is enabled")
             if not self.llm_model:
                 raise ValueError("APPSEC_LLM_MODEL is required when triage is enabled")
         if self.graph_enabled and self.fixes_enabled:

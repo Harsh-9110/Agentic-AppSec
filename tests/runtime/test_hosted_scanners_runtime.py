@@ -64,15 +64,16 @@ class HostedScannerRuntimeTests(unittest.IsolatedAsyncioTestCase):
                 reached_limit = asyncio.Event()
                 release = asyncio.Event()
 
-                def adapter(name: str):
+                def adapter(name: str, *, _limit=limit, _reached=reached_limit,
+                            _release=release):
                     async def run(*args: object, **kwargs: object) -> ScannerResult:
                         nonlocal active, peak
                         active += 1
                         peak = max(peak, active)
-                        if active == limit:
-                            reached_limit.set()
+                        if active == _limit:
+                            _reached.set()
                         try:
-                            await release.wait()
+                            await _release.wait()
                             await asyncio.sleep(0)
                             return ScannerResult(scanner=name, status="completed")
                         finally:

@@ -53,7 +53,7 @@ class ScanService:
                 )
                 return self._validate_fixes(report, result)
             from app.agents.fixer import FixerAgent
-            from app.llm.anthropic import AnthropicProvider
+            from app.llm.factory import provider_for
             from app.rag.index import ChromaKnowledgeIndex
             from app.sandbox.docker_runner import DockerSandbox
 
@@ -62,11 +62,7 @@ class ScanService:
                 image=self.settings.sandbox_image, timeout_seconds=self.settings.sandbox_timeout_seconds,
                 docker_host=self.settings.sandbox_docker_host,
             )
-            async with AnthropicProvider(
-                api_key=self.settings.anthropic_api_key.get_secret_value(),
-                model=self.settings.llm_model, timeout_seconds=self.settings.llm_timeout_seconds,
-                max_output_tokens=self.settings.fix_llm_max_output_tokens,
-            ) as provider:
+            async with provider_for(self.settings, self.settings.fix_llm_max_output_tokens) as provider:
                 agent = FixerAgent(
                     provider, retriever, sandbox,
                     max_findings=self.settings.fixes_max_findings,
@@ -113,16 +109,11 @@ class ScanService:
             # Optional SDKs are loaded only when triage is enabled. Index creation
             # is an explicit provisioning step and never happens while scanning a PR.
             from app.agents.triage import TriageAgent
-            from app.llm.anthropic import AnthropicProvider
+            from app.llm.factory import provider_for
             from app.rag.index import ChromaKnowledgeIndex
 
             retriever = await asyncio.to_thread(ChromaKnowledgeIndex, self.settings.knowledge_path)
-            async with AnthropicProvider(
-                api_key=self.settings.anthropic_api_key.get_secret_value(),
-                model=self.settings.llm_model,
-                timeout_seconds=self.settings.llm_timeout_seconds,
-                max_output_tokens=self.settings.llm_max_output_tokens,
-            ) as provider:
+            async with provider_for(self.settings, self.settings.llm_max_output_tokens) as provider:
                 agent = TriageAgent(
                     provider, retriever, max_findings=self.settings.triage_max_findings,
                     context_lines=self.settings.triage_context_lines,

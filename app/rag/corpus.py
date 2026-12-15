@@ -127,7 +127,7 @@ def load_embeddings(corpus: Corpus, path: Path = EMBEDDINGS_PATH) -> dict[str, l
         # Recompute during index initialization, not on each model call. A valid
         # checksum alone must not allow arbitrary prepared vectors into storage.
         actual = embed_text(embedding_text(document))
-        if any(abs(float(value) - wanted) > 1e-12 for value, wanted in zip(vector, actual)):
+        if any(abs(float(value) - wanted) > 1e-12 for value, wanted in zip(vector, actual, strict=False)):
             raise KnowledgeError("embedding_content_mismatch")
         vectors[identity] = [float(value) for value in vector]
     return vectors

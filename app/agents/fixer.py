@@ -180,11 +180,12 @@ class FixerAgent:
             started = time.perf_counter()
             fields: dict[str, Any] = {"number": number}
 
-            def record(error_code: str | None = None) -> FixAttempt:
-                attempt = FixAttempt(**fields, error_code=error_code,
-                                     duration_ms=(time.perf_counter() - started) * 1000)
+            def record(error_code: str | None = None, *, _fields=fields,
+                       _started=started, _number=number) -> FixAttempt:
+                attempt = FixAttempt(**_fields, error_code=error_code,
+                                     duration_ms=(time.perf_counter() - _started) * 1000)
                 attempts.append(attempt)
-                audit("fix_attempt", trace_id, finding_id=finding.id, number=number,
+                audit("fix_attempt", trace_id, finding_id=finding.id, number=_number,
                       error_code=error_code,
                       verification_status=attempt.verification.status if attempt.verification else None)
                 if error_code:

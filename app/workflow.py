@@ -135,14 +135,10 @@ class WorkflowService:
                         timeout=self.settings.review_total_timeout_seconds,
                     )
                 else:
-                    from app.llm.anthropic import AnthropicProvider
+                    from app.llm.factory import provider_for
                     from app.rag.index import ChromaKnowledgeIndex
                     retriever = await asyncio.to_thread(ChromaKnowledgeIndex, self.settings.knowledge_path)
-                    async with AnthropicProvider(
-                        self.settings.anthropic_api_key.get_secret_value(), self.settings.llm_model,
-                        timeout_seconds=self.settings.llm_timeout_seconds,
-                        max_output_tokens=self.settings.reviewer_max_output_tokens,
-                    ) as provider:
+                    async with provider_for(self.settings, self.settings.reviewer_max_output_tokens) as provider:
                         review = await asyncio.wait_for(
                             ReviewerAgent(provider, retriever).review(
                                 report.findings, report.fixes, snapshot.root, trace_id=report.trace_id,

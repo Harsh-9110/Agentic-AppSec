@@ -227,9 +227,15 @@ class WorkflowBridgeTests(unittest.IsolatedAsyncioTestCase):
                    "comment": {"id": 20, "body": f"/appsec approve {self.job.scan_id} {paused.approval.artifact_digest}",
                                "user": {"login": "alice", "id": 10, "type": "User"}}}
         variants = []
-        bot = copy.deepcopy(payload); bot["sender"]["type"] = "Bot"; variants.append(bot)
-        spoofed = copy.deepcopy(payload); spoofed["comment"]["user"]["login"] = "bob"; variants.append(spoofed)
-        issue = copy.deepcopy(payload); issue["issue"]["number"] = 8; variants.append(issue)
+        bot = copy.deepcopy(payload)
+        bot["sender"]["type"] = "Bot"
+        variants.append(bot)
+        spoofed = copy.deepcopy(payload)
+        spoofed["comment"]["user"]["login"] = "bob"
+        variants.append(spoofed)
+        issue = copy.deepcopy(payload)
+        issue["issue"]["number"] = 8
+        variants.append(issue)
         for value in variants:
             with self.subTest(payload=value), self.assertRaises(ApprovalError):
                 await self.workflow.submit_comment(value)
