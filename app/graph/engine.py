@@ -179,7 +179,16 @@ class LangGraphEngine:
 
     @staticmethod
     def _run_result(snapshot: Any) -> GraphRun:
-        return GraphRun(state=_state(snapshot.values), interrupted=bool(_validate_pending(snapshot)))
+        pending = _validate_pending(snapshot)
+        values = snapshot.values
+        # Current LangGraph releases also place the SDK interrupt objects in
+        # values. They are control metadata, not application checkpoint data.
+        if type(values) is dict and "__interrupt__" in values:
+            embedded = values["__interrupt__"]
+            if type(embedded) not in {tuple, list} or tuple(embedded) != pending:
+                raise GraphError("invalid_graph_state")
+            values = {key: value for key, value in values.items() if key != "__interrupt__"}
+        return GraphRun(state=_state(values), interrupted=bool(pending))
 
     async def run(self, scan_id: str, initial_state: dict | None = None) -> GraphRun:
         config = self._config(scan_id)
