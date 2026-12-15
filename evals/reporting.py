@@ -411,7 +411,7 @@ def _charts(data: ReportData, output: Path) -> tuple[Path, Path]:
             )
             coverage_table.auto_set_font_size(False)
             coverage_table.set_fontsize(9)
-            for (row, column), cell in coverage_table.get_celld().items():
+            for (row, _column), cell in coverage_table.get_celld().items():
                 cell.set_edgecolor("#dde3ed")
                 if row == 0:
                     cell.set_facecolor("#13233f")
@@ -448,7 +448,7 @@ def _charts(data: ReportData, output: Path) -> tuple[Path, Path]:
         )
         table.auto_set_font_size(False)
         table.set_fontsize(10)
-        for (row, column), cell in table.get_celld().items():
+        for (row, _column), cell in table.get_celld().items():
             cell.set_edgecolor("#dde3ed")
             if row == 0:
                 cell.set_facecolor("#13233f")
@@ -516,3 +516,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

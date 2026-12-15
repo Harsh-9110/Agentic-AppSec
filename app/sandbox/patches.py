@@ -78,7 +78,7 @@ def apply_edits(original_text: str, proposal: PatchProposal) -> str:
             raise PatchError("edit_anchor_ambiguous")
         locations.append((start, start + len(edit.old_text), edit.new_text))
     locations.sort()
-    if any(right[0] < left[1] for left, right in zip(locations, locations[1:])):
+    if any(right[0] < left[1] for left, right in zip(locations, locations[1:], strict=False)):
         raise PatchError("overlapping_edits")
     pieces: list[str] = []
     cursor = 0
@@ -292,3 +292,4 @@ def prepare_patch(
         proposal=proposal, diff=diff, base_sha256=proposal.original_sha256,
         candidate_sha256=_hash(candidate), changed_lines=changed_lines,
     )
+

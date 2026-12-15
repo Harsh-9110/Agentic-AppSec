@@ -72,7 +72,7 @@ def _scope_preserved(before: ast.AST, after: ast.AST, line: int) -> bool:
         if len(before.body) != len(after.body):
             return False
         changed_scope = False
-        for old, new in zip(before.body, after.body):
+        for old, new in zip(before.body, after.body, strict=False):
             if _within(old, line) and isinstance(old, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                 if not _scope_preserved(old, new, line):
                     return False
@@ -124,7 +124,7 @@ def _python_behavior_reasons(original: str, candidate: str, line: int) -> list[s
     if len(old_body) != len(new_body):
         return ["unrelated_module_change"]
     target_found = False
-    for old, new in zip(old_body, new_body):
+    for old, new in zip(old_body, new_body, strict=False):
         if _within(old, line) and isinstance(old, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             target_found = True
             if not _scope_preserved(old, new, line):
@@ -316,3 +316,4 @@ class ReviewerAgent:
         if not decision.tests_sufficient:
             reasons.append("insufficient_regression_tests")
         return finish("rejected", *reasons) if reasons else finish("accepted")
+

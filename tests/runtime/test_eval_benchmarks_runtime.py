@@ -65,7 +65,7 @@ class FakeBenchmarkGitHub:
             return httpx.Response(200, json={"sha": REVISION, "tree": {"sha": TREE}})
         if request.url.path == prefix + "trees/" + TREE:
             return httpx.Response(200, json={"truncated": self.truncated, "tree": self.entries})
-        for filename, data in self.files.items():
+        for data in self.files.values():
             if request.url.path == prefix + "blobs/" + git_blob(data):
                 actual = b"X" * len(data) if self.tamper_blob else data
                 return httpx.Response(200, json={
@@ -199,9 +199,9 @@ class BenchmarkProvisionRuntimeTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(status=status):
                 calls = []
 
-                def response(request):
-                    calls.append(request)
-                    return httpx.Response(status, headers={"Location": "https://evil.invalid/token"},
+                def response(request, *, _calls=calls, _status=status):
+                    _calls.append(request)
+                    return httpx.Response(_status, headers={"Location": "https://evil.invalid/token"},
                                           text="private-token response body")
 
                 async with httpx.AsyncClient(transport=httpx.MockTransport(response), follow_redirects=True) as client:
@@ -266,3 +266,4 @@ class BenchmarkManifestRuntimeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

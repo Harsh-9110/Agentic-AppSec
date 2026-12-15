@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Agentic AppSec</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">◈</span><span>Agentic <strong>AppSec</strong></span></div>
+      <a class="subtle-link" href="/docs">API docs ↗</a>
+    </header>
+
+    <section class="intro">
+      <div class="eyebrow">PULL REQUEST SECURITY COPILOT</div>
+      <h1>Review code with clarity.</h1>
+      <p>Scan a pull request, inspect each finding, and review AI assisted analysis and proposed fixes when enabled.</p>
+    </section>
+
+    <div class="layout">
+      <section class="panel setup" aria-labelledby="scan-heading">
+        <div class="panel-heading"><span class="step">01</span><h2 id="scan-heading">Start a scan</h2></div>
+        <form id="scan-form">
+          <label for="token">API token</label>
+          <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your APPSEC_API_TOKEN" required>
+          <p class="hint">Held only in this browser tab. It is cleared when you close or reload the page.</p>
+          <label for="repository">Repository</label>
+          <input id="repository" type="text" autocomplete="off" spellcheck="false" value="Harsh-9110/Agentic-AppSec" required>
+          <label for="pr-number">Pull request number</label>
+          <input id="pr-number" type="number" min="1" step="1" placeholder="e.g. 1" required>
+          <button class="primary" type="submit" id="scan-button">Run security scan <span>↗</span></button>
+        </form>
+        <div class="divider"></div>
+        <label for="scan-id">Already have a scan ID?</label>
+        <div class="inline-input"><input id="scan-id" type="text" placeholder="Paste scan ID"><button type="button" id="load-button">Load</button></div>
+        <p id="notice" class="notice" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel results" aria-labelledby="results-heading">
+        <div class="panel-heading"><span class="step">02</span><h2 id="results-heading">Scan results</h2><span id="status" class="status">Ready</span></div>
+        <div id="empty" class="empty"><span class="empty-icon">⌁</span><h3>Your report will appear here</h3><p>Enter a repository and pull request to start.</p></div>
+        <div id="report" hidden>
+          <div class="report-head"><div><span class="overline">PULL REQUEST</span><h3 id="report-title"></h3><p id="report-meta"></p></div><a id="pr-link" class="subtle-link" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a></div>
+          <div class="metrics"><div><strong id="finding-count">0</strong><span>Findings</span></div><div><strong id="file-count">0</strong><span>Files changed</span></div><div><strong id="scanner-count">0/3</strong><span>Scanners done</span></div></div>
+          <h4>Scanner status</h4><div id="scanners" class="chips"></div>
+          <h4>Findings</h4><div id="findings" class="finding-list"></div>
+          <div class="analysis-grid"><div><h4>AI triage</h4><p id="triage-state">Waiting for scan</p></div><div><h4>Patch proposals</h4><p id="fix-state">Waiting for scan</p></div><div><h4>Review</h4><p id="review-state">Waiting for scan</p></div></div>
+          <section id="approval" class="approval" hidden><h4>Human approval required</h4><p>Review the proposed patch before deciding. Approval does not commit or merge code.</p><p id="approval-digest" class="digest"></p><label for="approval-token">Your separate approval token</label><input id="approval-token" type="password" autocomplete="off" spellcheck="false"><div class="approval-actions"><button type="button" id="approve-button">Approve</button><button type="button" id="reject-button">Reject</button></div></section>
+          <details><summary>Complete JSON report</summary><pre id="raw-report"></pre></details>
+        </div>
+      </section>
+    </div>
+    <footer>Use only repositories you are authorized to scan. Reports are tied to a specific pull request head.</footer>
+  </main>
+</body>
+</html>
+

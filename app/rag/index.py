@@ -129,7 +129,7 @@ class ChromaKnowledgeIndex:
                     raise KnowledgeError("index_vector_mismatch")
                 if any(not math.isfinite(float(value))
                        or abs(float(value) - expected) > 1e-6
-                       for value, expected in zip(vector, self.vectors[identity])):
+                       for value, expected in zip(vector, self.vectors[identity], strict=False)):
                     raise KnowledgeError("index_vector_mismatch")
         except KnowledgeError:
             raise
@@ -221,3 +221,4 @@ class ChromaKnowledgeIndex:
 
 def build_index(path: Path, *, client: Any | None = None, rebuild: bool = False) -> IndexStatus:
     return ChromaKnowledgeIndex(path, client=client).build(rebuild=rebuild)
+

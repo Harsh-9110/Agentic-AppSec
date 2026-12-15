@@ -213,7 +213,7 @@ class _Parser:
             return Expression("list", items=tuple(self.expression(item, locals_) for item in node.elts))
         if isinstance(node, ast.Dict):
             keys = []
-            for key, value in zip(node.keys, node.values):
+            for key, value in zip(node.keys, node.values, strict=False):
                 if not isinstance(key, ast.Constant) or type(key.value) is not str:
                     raise UnsupportedTestDriver()
                 keys.append((key.value, self.expression(value, locals_)))
@@ -448,7 +448,7 @@ def _evaluate(expression: Expression, locals_: dict[str, JSONValue], probe: Prob
         return not _evaluate(expression.items[0], locals_, probe)
     if expression.kind == "compare":
         left = _evaluate(expression.items[0], locals_, probe)
-        for operator, item in zip(expression.value, expression.items[1:]):
+        for operator, item in zip(expression.value, expression.items[1:], strict=False):
             right = _evaluate(item, locals_, probe)
             if not _compare(left, right, operator):
                 return False
@@ -548,3 +548,4 @@ def run_python_assertions(
         duration_ms=max(0.0, (time.monotonic() - start) * 1000),
         error_code="probe_or_test_error" if errors else None,
     )
+

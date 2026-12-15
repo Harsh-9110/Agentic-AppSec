@@ -3,8 +3,9 @@
 ## Deploy a free public API demo
 
 This is a **Python FastAPI backend**, with a SQLite queue and Semgrep, Bandit and
-Trivy scanners. There is no separate frontend or static output directory; the
-interactive API interface is `/docs`, and `/` redirects there.
+Trivy scanners. The web interface at `/` lets you start a PR scan, follow its
+status, inspect findings, and review optional AI and approval stages. It keeps
+tokens in the current browser tab only. The interactive API reference is `/docs`.
 
 Use **Render Free with Docker** for a small public demonstration. The root
 [`Dockerfile`](Dockerfile), [`render.yaml`](render.yaml) and
@@ -489,3 +490,4 @@ See [measured evaluation availability](evals/results.md). Triage precision/recal
 - [Official OWASP Juice Shop benchmark source](https://github.com/juice-shop/juice-shop)
 - [Official DVWA benchmark source](https://github.com/digininja/DVWA)
 - [Semgrep finding terminology](https://docs.semgrep.dev/writing-rules/glossary)
+

@@ -5,12 +5,14 @@ import hashlib
 import hmac
 import json
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Annotated
 from typing import Any
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import FileResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.staticfiles import StaticFiles
 
 from app.audit import audit, configure_audit_logging
 from app.config import Settings
@@ -46,6 +48,8 @@ def create_app(settings: Settings, runner: Runner | None = None, workflow: Any |
             await asyncio.to_thread(shutdown_tracing, settings.tracing_shutdown_seconds)
 
     app = FastAPI(title="Agentic AppSec Copilot", version="0.6.0", lifespan=lifespan)
+    ui_dir = Path(__file__).resolve().parents[1] / "ui"
+    app.mount("/assets", StaticFiles(directory=ui_dir), name="assets")
     app.state.store = store
     app.state.workflow = workflow
     security = HTTPBearer(auto_error=False)
@@ -100,8 +104,12 @@ def create_app(settings: Settings, runner: Runner | None = None, workflow: Any |
         return AcceptedScan(scan_id=job.scan_id, trace_id=job.trace_id, status=job.status, duplicate=duplicate)
 
     @app.get("/", include_in_schema=False)
-    async def home() -> RedirectResponse:
-        return RedirectResponse(url="/docs")
+    async def home() -> FileResponse:
+        return FileResponse(
+            ui_dir / "index.html",
+            headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
+                     "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"},
+        )
 
     @app.get("/healthz")
     async def health() -> dict[str, str]:
@@ -222,3 +230,4 @@ def create_app(settings: Settings, runner: Runner | None = None, workflow: Any |
         return await enqueue(scan, dedupe_key=pr_head_dedupe_key(scan))
 
     return app
+
