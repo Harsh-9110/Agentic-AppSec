@@ -189,4 +189,3 @@ def detect_instruction_signals(contents: Iterable[str]) -> list[str]:
                             signals.update(matches)
                             signals.add("encoded_instructions")
     return sorted(signals)
-

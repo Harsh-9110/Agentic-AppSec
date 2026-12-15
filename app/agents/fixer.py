@@ -294,4 +294,3 @@ class FixerAgent:
                 continue
             return outcome("error" if verification.status == "error" else "failed", code)
         return outcome("failed", "retry_limit_reached")
-

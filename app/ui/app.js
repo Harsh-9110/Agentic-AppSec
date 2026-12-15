@@ -160,4 +160,3 @@
   $('approve-button').addEventListener('click', () => decide('approve'));
   $('reject-button').addEventListener('click', () => decide('reject'));
 })();
-

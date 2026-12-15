@@ -144,4 +144,3 @@ def write_prepared_artifacts(
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
     output.write_text(json.dumps(prepare_embeddings(corpus), indent=2) + "\n")
     return manifest
-

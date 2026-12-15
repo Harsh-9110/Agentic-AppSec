@@ -37,4 +37,3 @@ def cosine(left: list[float], right: list[float]) -> float:
     if len(left) != DIMENSIONS or len(right) != DIMENSIONS:
         raise ValueError("incompatible vector dimensions")
     return max(-1.0, min(1.0, sum(a * b for a, b in zip(left, right, strict=False))))
-

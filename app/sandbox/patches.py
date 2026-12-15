@@ -292,4 +292,3 @@ def prepare_patch(
         proposal=proposal, diff=diff, base_sha256=proposal.original_sha256,
         candidate_sha256=_hash(candidate), changed_lines=changed_lines,
     )
-

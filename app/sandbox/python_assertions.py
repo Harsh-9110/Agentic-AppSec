@@ -548,4 +548,3 @@ def run_python_assertions(
         duration_ms=max(0.0, (time.monotonic() - start) * 1000),
         error_code="probe_or_test_error" if errors else None,
     )
-

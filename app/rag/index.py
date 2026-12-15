@@ -221,4 +221,3 @@ class ChromaKnowledgeIndex:
 
 def build_index(path: Path, *, client: Any | None = None, rebuild: bool = False) -> IndexStatus:
     return ChromaKnowledgeIndex(path, client=client).build(rebuild=rebuild)
-

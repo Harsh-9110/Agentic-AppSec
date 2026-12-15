@@ -230,4 +230,3 @@ def create_app(settings: Settings, runner: Runner | None = None, workflow: Any |
         return await enqueue(scan, dedupe_key=pr_head_dedupe_key(scan))
 
     return app
-
