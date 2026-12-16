@@ -12,15 +12,16 @@ for (const name of ['app.js','style.css','favicon.svg']) {
 const html = await readFile(here('../../app/ui/index.html'),'utf8');
 await writeFile(here('dist/owner/index.html'),html
   .replace('<title>Agentic AppSec</title>', '<title>Owner tools · Agentic AppSec</title>')
-  .replace('<a class="subtle-link" href="/docs">API docs ↗</a>', '<a class="subtle-link" href="/">Public review ↗</a>')
+  .replace('<a class="subtle-link" href="/docs">API docs ↗</a>', '<a class="subtle-link" href="/">Overview ↗</a>')
   .replace('id="repository"', 'id="repository" readonly')
   .replace(/<label for="pr-number">[\s\S]*?(?=<button class="primary")/,
     `<label for="pr-number">Pull request</label>
           <select id="pr-number" aria-describedby="pr-hint"><option value="">Latest pull request</option></select>
           <p class="hint" id="pr-hint">Enter your owner token to load recent pull requests. The newest is selected automatically.</p>
           `)
-  .replace('Review a pull request.', 'Owner scans')
-  .replace('Choose a pull request on GitHub','Choose a pull request')
+  .replace('Review a pull request.', 'Agentic AppSec Copilot')
+  .replace('APPLICATION SECURITY', 'CONNECTED REPOSITORY')
+  .replace('Choose a pull request on GitHub', 'Choose a pull request')
   .replace(/<div class="url-example">.*?<\/div>/, '')
   .replace('check the repository and enter the PR number.', 'then choose the latest pull request or select one by title.')
   .replace(/<summary>Where do I find my PR number\?<\/summary>[\s\S]*?(?=<\/details>)/,

@@ -1,5 +1,15 @@
 # Agentic AppSec Copilot
 
+[Open Copilot](https://agentic-appsec.harsh-dev.workers.dev/owner/) · [Explore the sample](https://agentic-appsec.harsh-dev.workers.dev/#sample) · [Publish an approved fix](docs/approved-publication.md)
+
+Copilot reviews changed files from a pull request at a pinned commit. Its five LangGraph stages are scanning, retrieval-backed triage, repair with Docker verification, independent review and human approval. A separate local publisher can create a new branch from an approved hosted report. It never merges changes.
+
+| Runtime | Actual configuration |
+| --- | --- |
+| Python service | FastAPI, signed webhooks, persistent SQLite checkpoints, optional Claude or Gemini and opt-in redacted Langfuse tracing |
+| Free hosted deployment | Cloudflare Worker, D1 reports and decisions, trusted GitHub Actions job, Gemini, ChromaDB and Docker. SQLite exists only during the runner job. The hosted approval is recorded in D1. |
+| Public walkthrough | A synthetic test case. The separate link checker reads existing GitHub results. Neither starts a private scan. |
+
 ## Deploy a free public API demo
 
 This is a **Python FastAPI backend**, with a SQLite queue and Semgrep, Bandit and
@@ -35,7 +45,7 @@ dashboard or a local untracked `.env`; `.env.example` contains no credentials.
 
 A human-approved pull-request security copilot with signed PR scanning, Chroma-backed triage, sandbox repair candidates, independent review, persistent LangGraph execution, human approval, redacted Langfuse tracing, GitHub Actions triggering and a reproducible evaluation harness. The Phase 6 harness was run here; scanner/source/runtime availability blocked security-effectiveness measurements. Recorded failures and unavailable values are included rather than invented benchmark scores.
 
-This version accepts explicit human decisions and resumes the workflow. Approval records a decision on exact reviewed bytes; repository branch, commit and merge operations remain absent. GitHub review comments use a separate optional comment credential.
+The Python service accepts explicit human decisions and resumes the workflow. Approval records a decision on exact reviewed bytes. The local publisher is separate from the service and accepts only approved hosted reports. GitHub review comments use a separate optional comment credential.
 
 ## Architecture
 
@@ -463,7 +473,7 @@ Findings contain untrusted code snippets. PR comments render them as escaped lit
 
 CI installs the tracing/evaluation extras, checks workflow YAML/trusted inline Python, runs the installed-SDK suites, measures the authored scanner baseline, builds both images, runs the three scanners with networking disabled, and exercises Python/Java sandbox verification plus forged-summary rejection. CI has no application secrets or write credentials on PRs. The separate external PR trigger has only its queue credential and never checks out PR code. Optional tests skip missing runtimes explicitly. Both workflows are included but have not run on GitHub in this build environment.
 
-See [measured evaluation availability](evals/results.md). Triage precision/recall, false-positive reduction, verified fix rate, model tokens/cost and full-scan latency remain unmeasured here because their runtime dependencies were unavailable. The harness computes them from observed, labelled runs when provisioned. Unit-test results and fast failure probes are not security-accuracy metrics. The requested GitHub MCP tools and a constrained approved-patch publisher also remain unimplemented; human approval records reviewed artifacts but does not write a branch, commit, PR or merge.
+See [measured evaluation availability](evals/results.md). Triage precision/recall, false-positive reduction, verified fix rate, model tokens/cost and full-scan latency remain unmeasured here because their runtime dependencies were unavailable. The harness computes them from observed, labelled runs when provisioned. Unit-test results and fast failure probes are not security-accuracy metrics. The GitHub MCP tools remain unimplemented. The standalone local publisher can create a new fix branch after a hosted approval and an explicit preview confirmation.
 
 **Demo GIF placeholder:** add `docs/demo.gif` after the complete approval flow exists.
 

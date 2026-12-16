@@ -11,6 +11,9 @@ assert.match(html, /id="repository" readonly/);
 assert.match(html, /<select id="pr-number"/);
 assert.doesNotMatch(read('index.html'), /id="(?:token|pr-number|scan-id)"/);
 assert.match(read('index.html'), /id="link"/);
+assert.match(read('index.html'), /href="\/owner\/">Open Copilot/);
+assert.equal(read('index.html').match(/data-step=/g).length, 5);
+assert.match(html, /id="publication" hidden/);
 assert(!html.includes('data-hosted hidden'));
 
 const ids = [...html.matchAll(/\sid="([\w-]+)"/g)].map(m => m[1]);
@@ -49,6 +52,7 @@ await nodes.recent.children[0].click();
 assert(nodes.empty.hidden);
 assert.equal(nodes.report.hidden, false);
 assert.equal(nodes['scan-id'].value, job.scan_id);
+assert(nodes.publication.hidden);
 // Copy must refer to the displayed report even while a different ID is being typed.
 nodes['scan-id'].value='other';
 await nodes['copy-id'].click();

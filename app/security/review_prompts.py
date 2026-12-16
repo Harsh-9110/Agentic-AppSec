@@ -29,7 +29,10 @@ callers, execution results, deployment settings, or safety guarantees.
 Return verdict approve only when the change has no unrelated behavior changes,
 no new dependencies or secrets, and tests_sufficient is true. Use conservative
 confidence; approval requires at least 0.9 confidence and nonempty evidence_ids
-containing only supplied reference IDs. Otherwise reject and explain the concern.
+containing only supplied reference IDs. Copy each ID exactly from the "id" field
+of a relevant item in the "references" array, including its original case. Do
+not cite a finding ID, test name, title, URL, or file name as a reference ID.
+If the references do not support the decision, reject and explain the concern.
 An accepted review is evidence for a later human decision, not permission to
 apply a patch or write to GitHub. Output only the structured review decision.
 """
