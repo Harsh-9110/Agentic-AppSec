@@ -53,12 +53,19 @@
     $('report-meta').textContent = `Scan ${job.scan_id}${report?.head_sha ? ' · Head ' + report.head_sha.slice(0, 12) : ''}`;
     $('scan-id').value = job.scan_id;
     $('finding-count').textContent = String(report?.findings?.length || 0);
-    $('file-count').textContent = String(report?.changed_files?.length || 0);
+    const excluded = report?.excluded_files || [];
+    $('file-count').textContent = String((report?.changed_files?.length || 0) + excluded.length);
     $('scanner-count').textContent = `${(report?.results || []).filter((x) => x.status === 'completed').length}/3`;
     $('scanners').replaceChildren();
     for (const scanner of report?.results || []) addChip($('scanners'), `${scanner.scanner}: ${scanner.status}`, scanner.status);
     if (!report?.results?.length) addChip($('scanners'), job.error || 'Waiting for scanners');
     $('findings').replaceChildren();
+    if (excluded.length) {
+      const note = document.createElement('p');
+      note.className = 'muted';
+      note.textContent = `Skipped ${excluded.length} file${excluded.length === 1 ? '' : 's'} · ${excluded.slice(0, 5).join(', ')}${excluded.length > 5 ? '…' : ''}`;
+      $('findings').append(note);
+    }
     const triageById = new Map((report?.triage?.outcomes || []).map((item) => [item.finding_id, item]));
     const fixById = new Map((report?.fixes?.outcomes || []).map((item) => [item.finding_id, item]));
     const reviewById = new Map((report?.review?.outcomes || []).map((item) => [item.finding_id, item]));
@@ -107,6 +114,9 @@
       const message = document.createElement('p');
       message.className = 'muted';
       message.textContent = report ? 'No findings reported. Check scanner status above before treating this as a clean scan.' : job.error || 'Waiting for results.';
+      if (report && !report.changed_files?.length && excluded.length) {
+        message.textContent = 'No supported files to scan. Choose a pull request that changes source code.';
+      }
       $('findings').append(message);
     }
     $('triage-state').textContent = stageText(report?.triage, 'AI triage');

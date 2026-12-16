@@ -7,6 +7,7 @@ for (const name of ['app.js','style.css']) {
 const html = await readFile(here('../../app/ui/index.html'),'utf8');
 await writeFile(here('dist/index.html'),html
   .replace('id="repository"', 'id="repository" readonly')
+  .replace('Enter a repository and pull request to start.', 'Enter a pull request number or open a recent scan.')
   .replace('Scan a pull request, inspect each finding, and review AI assisted analysis and proposed fixes when enabled.',
     'Scan a pull request, review Gemini’s analysis and inspect proposed fixes that pass Docker verification.')
   .replace('<p id="notice"', '<button type="button" id="recent-button">Recent scans</button><div id="recent"></div><p id="notice"'));
