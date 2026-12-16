@@ -4,10 +4,13 @@ import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 
 const read = path => readFileSync(new URL('dist/' + path, import.meta.url), 'utf8');
-const html = read('index.html');
+const html = read('owner/index.html');
 assert.match(html, /href="\/assets\/favicon.svg"/);
 assert.match(read('assets/favicon.svg'), /<svg /);
 assert.match(html, /id="repository" readonly/);
+assert.match(html, /<select id="pr-number"/);
+assert.doesNotMatch(read('index.html'), /id="(?:token|pr-number|scan-id)"/);
+assert.match(read('index.html'), /id="link"/);
 assert(!html.includes('data-hosted hidden'));
 
 const ids = [...html.matchAll(/\sid="([\w-]+)"/g)].map(m => m[1]);
