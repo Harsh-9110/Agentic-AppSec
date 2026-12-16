@@ -1,0 +1,12 @@
+# Replace SITE_HOST with the VM's HTTPS hostname, for example
+# appsec.203-0-113-10.sslip.io. Open inbound TCP 80 and 443 in the OCI
+# security list and host firewall before starting Caddy.
+SITE_HOST {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:8000
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options nosniff
+        Referrer-Policy no-referrer
+    }
+}

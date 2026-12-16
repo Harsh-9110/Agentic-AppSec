@@ -23,8 +23,10 @@ what was actually checked.
 service sleeps after 15 idle minutes, and SQLite reports/jobs disappear on
 sleep, restart or redeploy. This profile keeps Claude triage, fix verification,
 graph approvals, comments and tracing disabled. The full Phase 6 workflow needs
-more resources, persistent storage, a Docker host and separately billed model
-access. A successful `/healthz` check alone does not prove scanners work.
+more resources, persistent storage and a Docker host. A Gemini free quota key
+can provide model access, subject to its usage limits. For the full workflow on
+an Oracle Always Free A1 VM, see the [Oracle deployment guide](deploy/oracle/README.md).
+A successful `/healthz` check alone does not prove scanners work.
 
 Secrets are already read from environment variables. Set them in the hosting
 dashboard or a local untracked `.env`; `.env.example` contains no credentials.
