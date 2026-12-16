@@ -5,10 +5,15 @@ body{margin:0;background:radial-gradient(circle at 18% -5%,#1a2956 0,transparent
 .topbar{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff18}
 .brand{display:flex;align-items:center;gap:12px;font-size:18px;letter-spacing:-.025em}
 .brand strong{color:#8fd6f6}
-.brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#45bded,#6a7bf6);color:#07101f;font-size:25px}
+nav{display:flex;align-items:center;gap:24px}
+a{color:#8dddfc;text-decoration:none;font-size:13px}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:is(a,button,summary):focus-visible{outline:2px solid #8dddfc;outline-offset:4px}
+[hidden]{display:none!important}
+#scan-heading,#guide{scroll-margin-top:22px}
 .subtle-link{color:#9db2d3;text-decoration:none;font-size:13px}
 .subtle-link:hover{color:#d4e9ff}
-.intro{padding:60px 0 38px;max-width:700px}
+.intro{padding:40px 0 32px;max-width:760px}
 .eyebrow,.overline{color:#78cff0;font-size:11px;font-weight:750;letter-spacing:.18em}
 .intro h1{font-size:clamp(38px,5vw,62px);line-height:1.04;letter-spacing:-.06em;margin:14px 0 18px}
 .intro p{color:#a3aec6;line-height:1.6;font-size:16px;margin:0}
@@ -21,7 +26,10 @@ body{margin:0;background:radial-gradient(circle at 18% -5%,#1a2956 0,transparent
 input{width:100%;height:44px;border:1px solid #34425d;border-radius:9px;background:#0c1425;color:#eef4ff;padding:0 13px;font:inherit;font-size:14px;outline:none}
 input:focus{border-color:#6ac8ed;box-shadow:0 0 0 3px #51bce62b}
 input::placeholder{color:#687792}
-.hint{color:#71829e;font-size:11px;line-height:1.4;margin:7px 0 2px}
+.hint,.optional{color:#a0b0cb;font-size:12px;font-weight:400;line-height:1.5;margin:7px 0 2px}
+.hint a{font-size:inherit}
+input[readonly]{color:#adc0dc}
+.inline-input input{min-width:0}
 .primary{margin-top:24px;width:100%;height:46px;display:flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:9px;background:linear-gradient(110deg,#75d2ec,#8c9bf7);color:#071426;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
 .primary:hover{filter:brightness(1.07)}
 button{cursor:pointer}
@@ -36,12 +44,36 @@ button{cursor:pointer}
 .status.completed,.status.approved{color:#a5f0c9;background:#174938}
 .status.failed,.status.rejected{color:#ffb7bd;background:#582c39}
 .status.partial,.status.awaiting_approval{color:#f7d39d;background:#624728}
-.empty{display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;min-height:390px;color:#7f90ae}
-.empty-icon{display:grid;place-items:center;width:76px;height:76px;border:1px solid #375077;border-radius:19px;background:#18243b;font-size:50px;color:#6bc9e8}
-.empty h3{color:#cbd8ec;font-size:18px;margin:20px 0 6px}
-.empty p{margin:0;font-size:13px}
+.empty{padding:22px;border-radius:14px;border:1px solid #2a3955;background:linear-gradient(145deg,#182844,#0e182b 75%)}
+.empty h3{margin:0 0 22px;font-size:22px;letter-spacing:-.035em}
+.steps{list-style:none;padding:0;counter-reset:step;margin:0 0 21px}
+.steps li{counter-increment:step;position:relative;padding-left:42px;margin:0 0 22px;font-size:15px}
+.steps li:before{content:counter(step);display:grid;place-items:center;position:absolute;left:0;top:-3px;width:28px;height:28px;border-radius:50%;background:#214365;color:#90e6ff;font-size:13px;font-weight:700}
+.steps p,.guide p{font-size:14px;line-height:1.65;color:#b2c2dc;margin:6px 0 0}
+.steps b,.guide strong{color:#e1edff;font-weight:600}
+.url-example{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:13px;font-size:13px;color:#8dddfc}
+.url-example code,.guide code{background:#0b1424;border:1px solid #344462;border-radius:7px;color:#bccee7;padding:6px 9px;overflow-wrap:anywhere}
+.url-example mark{background:#204e63;color:#9aeeff;font-weight:800;padding:2px 3px;border-radius:3px}
+.report-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:15px;color:#86e9cb;font-size:12px}
+.report-tools a{margin-left:auto}
+#copy-id,#recent-button,#recent button{padding:10px 14px;border:1px solid #3c5475;border-radius:9px;background:#192a44;color:#cceaff;font:inherit;font-size:13px;font-weight:600}
+#recent-button,#recent button{margin-top:10px;width:100%}
+#recent button{text-align:left;font-weight:400;font-size:12px;line-height:1.5}
+#copy-id:hover,#recent-button:hover,#recent button:hover{background:#233b5c}
+.guide{margin-top:24px;padding:32px}
+.guide h2{font-size:clamp(22px,3vw,30px);letter-spacing:-.04em;margin:9px 0 24px}
+.guide details{margin:0;border-top:1px solid #29374d}
+.guide summary{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0;color:#dbe7fa;font-weight:600;font-size:15px;list-style:none}
+.guide summary::-webkit-details-marker{display:none}
+.guide summary:after{content:'+';font-size:20px;font-weight:400;color:#86d5fc}
+.guide details[open] summary:after{content:'−'}
+.guide details[open] summary{color:#94e0ff;padding-bottom:6px}
+.guide details[open]{padding-bottom:20px}
+.guide p{max-width:88ch;margin:8px 0 0}
+.guide p a{font-size:inherit;overflow-wrap:anywhere}
+.back{display:inline-block;margin-top:20px}
 .report-head{display:flex;justify-content:space-between;gap:12px;align-items:start}
-.report-head h3{margin:7px 0 3px;font-size:22px}
+.report-head h3{margin:7px 0 3px;font-size:22px;overflow-wrap:anywhere}
 .report-head p{color:#8295b2;font-size:12px;margin:0;overflow-wrap:anywhere}
 .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:25px 0}
 .metrics>div{background:#0b1425;border:1px solid #ffffff13;border-radius:12px;padding:16px}
@@ -85,5 +117,18 @@ footer{padding:30px 0 45px;color:#6c7c98;font-size:11px}
 .metrics>div{padding:11px}
 .report-head{flex-direction:column}
 .topbar{height:68px}
+nav{gap:12px}
+.brand{font-size:15px;gap:6px}
+.brand img{width:29px;height:29px}
+nav a,nav .subtle-link{font-size:12px}
+.intro{padding:30px 0 23px}
+.empty{padding:16px}
+.steps li{padding-left:32px}
+.steps li:before{width:23px;height:23px;top:-1px}
+.url-example{gap:6px;font-size:12px}
+.panel-heading{gap:7px;flex-wrap:wrap}
+.guide summary{font-size:14px}
+.report-tools a{margin-left:0}
 }
+@media(max-width:380px){.topbar{height:auto;flex-wrap:wrap;gap:12px;padding:16px 0}nav{gap:16px}.panel{padding:15px}.layout{grid-template-columns:minmax(0,1fr)}}
 

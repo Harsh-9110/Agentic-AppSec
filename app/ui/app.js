@@ -5,6 +5,7 @@
   let pollTimer = null;
   const terminal = new Set(['completed', 'partial', 'failed', 'approved', 'rejected', 'stale', 'awaiting_approval']);
   let revision = 0;
+  const hosted = !$('recent-button').parentElement.hidden;
 
   function notice(message, error = false) {
     $('notice').textContent = message;
@@ -50,8 +51,7 @@
     const pr = job.request.pr_number;
     $('report-title').textContent = `${repo} #${pr}`;
     $('pr-link').href = `https://github.com/${encodeURI(repo)}/pull/${pr}`;
-    $('report-meta').textContent = `Scan ${job.scan_id}${report?.head_sha ? ' · Head ' + report.head_sha.slice(0, 12) : ''}`;
-    $('scan-id').value = job.scan_id;
+    $('report-meta').textContent = `Scan ID · ${job.scan_id}${report?.head_sha ? ' · Commit ' + report.head_sha.slice(0, 12) : ''}`;
     $('finding-count').textContent = String(report?.findings?.length || 0);
     const excluded = report?.excluded_files || [];
     $('file-count').textContent = String((report?.changed_files?.length || 0) + excluded.length);
@@ -127,26 +127,46 @@
     $('approval-digest').textContent = approval ? `Artifact digest: ${approval.artifact_digest}` : '';
     $('raw-report').textContent = JSON.stringify(job, null, 2);
   }
-  async function load(id) {
-    const version = ++revision;
-    clearTimeout(pollTimer);
+  async function load(id, polling = false) {
     const target = id.trim();
     if (!target) throw new Error('Enter a scan ID.');
+    const version = ++revision;
+    clearTimeout(pollTimer);
     const job = await request(`/api/v1/scans/${encodeURIComponent(target)}`);
     if (version !== revision) return;
-    if (currentId !== target) $('approval-token').value = '';
+    if (!polling) {
+      $('approval-token').value = '';
+      $('copy-status').textContent = '';
+      $('scan-id').value = job.scan_id;
+    }
     currentId = target;
     render(job);
     if (job.error) notice(job.error, true);
     else if (terminal.has(job.status)) notice('Report loaded.');
-    else if ($('recent-button')) notice(job.status === 'queued' ? 'Preparing the GitHub runner. This can take a few minutes.' : 'Scan running. Results update automatically.');
-    if (!terminal.has(job.status)) pollTimer = setTimeout(() => load(currentId).catch((error) => notice(error.message, true)), 8000);
+    else if (hosted) notice(job.status === 'queued' ? 'Preparing the GitHub runner. This can take a few minutes.' : 'Scan running. Results update automatically.');
+    if (!terminal.has(job.status)) pollTimer = setTimeout(() => load(currentId, true).catch((error) => notice(error.message, true)), 8000);
   }
-  $('recent-button')?.addEventListener('click', async () => {
+  $('copy-id').addEventListener('click', async () => {
+    const id = currentId;
+    if (!id) return;
+    try {
+      await navigator.clipboard.writeText(id);
+      if (id === currentId) $('copy-status').textContent = 'Copied';
+    } catch {
+      if (id !== currentId) return;
+      $('scan-id').value = id;
+      $('scan-id').focus();
+      $('scan-id').select();
+      notice('Scan ID selected. Use your device’s Copy command.');
+    }
+  });
+  if (hosted) $('recent-button').addEventListener('click', async () => {
     const recent = $('recent');
     recent.replaceChildren();
     try {
       const rows = await request('/api/v1/scans');
+      recent.replaceChildren();
+      if (rows.length) notice('Choose a scan to open its report.');
       if (!rows.length) notice('No scans yet.');
       for (const row of rows) {
         const button = document.createElement('button');
