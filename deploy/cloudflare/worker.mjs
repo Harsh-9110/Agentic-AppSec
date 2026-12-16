@@ -18,17 +18,18 @@ async function body(req, limit=2048) {
   try { return await req.json(); } catch { throw json({detail:'Invalid JSON.'},400); }
 }
 async function github(env, route, payload) {
+  // Manual mode lets Workers reject redirects without forwarding credentials.
   const response = await fetch('https://api.github.com/repos/'+env.REPOSITORY+route,{
     method: payload ? 'POST' : 'GET',
-    redirect:'error',
+    redirect:'manual',
     headers:{Authorization:'Bearer '+env.DISPATCH_TOKEN, 'User-Agent':'Agentic-AppSec',
       Accept:'application/vnd.github+json','Content-Type':'application/json'},
     body: payload ? JSON.stringify(payload) : undefined,
-  });
+  }).catch(()=>{throw json({detail:'GitHub could not be reached.'},502);});
   need(response.ok, response.status===404 && !payload ? 404 : 502,
     payload ? 'GitHub could not start the workflow. Check the Actions permission and workflow.' :
       'GitHub could not verify the pull request or permissions.');
-  return payload ? null : response.json();
+  return payload ? null : response.json().catch(()=>{throw json({detail:'GitHub response was invalid.'},502);});
 }
 const decode = s => Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')), c=>c.charCodeAt(0));
 const parse = s => JSON.parse(new TextDecoder().decode(decode(s)));
@@ -47,7 +48,9 @@ async function verifyRunner(jwt, env, id) {
        c.workflow_ref!==env.REPOSITORY+'/.github/workflows/cloudflare-scan.yml@refs/heads/main' ||
        c.event_name!=='workflow_dispatch' || c.runner_environment!=='github-hosted' ||
        !Number.isFinite(c.exp) || c.exp<=now || !(c.nbf<=now+30) || !/^\d+$/.test(c.run_id)) return null;
-    const keys=await (await fetch(issuer+'/.well-known/jwks',{redirect:'error'})).json();
+    const keyResponse=await fetch(issuer+'/.well-known/jwks',{redirect:'manual'});
+    if (!keyResponse.ok) return null;
+    const keys=await keyResponse.json();
     const key=keys.keys.find(k=>k.kid===h.kid && k.kty==='RSA');
     const algo={name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'};
     const pub=await crypto.subtle.importKey('jwk',key,algo,false,['verify']);
@@ -70,9 +73,11 @@ async function enqueue(req,env) {
   const head=info.head?.sha;
   need(/^[0-9a-f]{40}$/.test(head) && (!input.head_sha || head===input.head_sha),409,'PR head changed.');
   const now=Date.now(), id=uuid(), trace=uuid();
-  await env.DB.prepare("UPDATE scans SET status='failed', error='Scan timed out. Please retry.', ticket=NULL, updated=? WHERE status IN ('queued','running') AND created<?").bind(now,now-2700000).run();
+  await env.DB.prepare("UPDATE scans SET status='failed', error='Scan timed out. Please retry.', ticket=NULL, updated=? WHERE status IN ('queued','running') AND created<?").bind(now,now-2700000).run()
+    .catch(()=>{throw json({detail:'Could not expire old scans.'},503);});
   const added=await env.DB.prepare(`INSERT OR IGNORE INTO scans(id,trace,pr,head,status,created,updated)
-    VALUES(?,?,?,?,'queued',?,?)`).bind(id,trace,pr,head,now,now).run();
+    VALUES(?,?,?,?,'queued',?,?)`).bind(id,trace,pr,head,now,now).run()
+    .catch(()=>{throw json({detail:'Could not save the scan.'},503);});
   if(!added.meta.changes) {
     const old=await env.DB.prepare("SELECT id,trace,status FROM scans WHERE pr=? AND head=? AND status IN ('queued','running','awaiting_approval')").bind(pr,head).first();
     need(old,409,'Scan changed. Please try again.');
@@ -168,6 +173,11 @@ async function route(req,env) {
 export default {
   async fetch(req,env) {
     try { return await route(req,env); }
-    catch(e) { return e instanceof Response ? e : json({detail:'Service unavailable. Try again shortly.'},503); }
+    catch(e) {
+      if(e instanceof Response) return e;
+      const category = e?.message?.includes('D1_') ? 'database' :
+        e instanceof TypeError ? 'request' : e instanceof ReferenceError ? 'configuration' : 'internal';
+      return json({detail:'Service unavailable. Try again shortly.', category},503);
+    }
   },
 };
