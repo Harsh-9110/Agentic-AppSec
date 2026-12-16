@@ -5,46 +5,69 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>Agentic AppSec</title>
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg">
   <link rel="stylesheet" href="/assets/style.css">
   <script src="/assets/app.js" defer></script>
 </head>
 <body>
   <main class="shell">
     <header class="topbar">
-      <div class="brand"><span class="brand-mark">◈</span><span>Agentic <strong>AppSec</strong></span></div>
-      <a class="subtle-link" href="/docs">API docs ↗</a>
+      <div class="brand"><img src="/assets/favicon.svg" width="36" height="36" alt=""><span>Agentic <strong>AppSec</strong></span></div>
+      <nav aria-label="Help"><a href="#guide">How to use</a><a class="subtle-link" href="/docs">API docs ↗</a></nav>
     </header>
 
     <section class="intro">
-      <div class="eyebrow">PULL REQUEST SECURITY COPILOT</div>
-      <h1>Review code with clarity.</h1>
-      <p>Scan a pull request, inspect each finding, and review AI assisted analysis and proposed fixes when enabled.</p>
+      <div class="eyebrow">APPLICATION SECURITY</div>
+      <h1>Review a pull request.</h1>
+      <p>Agentic AppSec checks the files changed in a GitHub pull request for potential security issues. Review each finding and any suggested fixes before you merge.</p>
     </section>
 
     <div class="layout">
       <section class="panel setup" aria-labelledby="scan-heading">
         <div class="panel-heading"><span class="step">01</span><h2 id="scan-heading">Start a scan</h2></div>
-        <form id="scan-form">
+        <form id="scan-form" autocomplete="off">
           <label for="token">API token</label>
-          <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your APPSEC_API_TOKEN" required>
-          <p class="hint">Held only in this browser tab. It is cleared when you close or reload the page.</p>
+          <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your AppSec API token" aria-describedby="token-hint" required>
+          <p class="hint" id="token-hint">Your private key for starting scans and reading reports. Keep it secret.</p>
           <label for="repository">Repository</label>
           <input id="repository" type="text" autocomplete="off" spellcheck="false" value="Harsh-9110/Agentic-AppSec" required>
           <label for="pr-number">Pull request number</label>
-          <input id="pr-number" type="number" min="1" step="1" placeholder="e.g. 1" required>
+          <input id="pr-number" type="number" min="1" step="1" placeholder="e.g. 2" aria-describedby="pr-hint" required>
+          <p class="hint" id="pr-hint">For GitHub PR <strong>#2</strong>, enter <strong>2</strong>. <a data-hosted hidden href="https://github.com/Harsh-9110/Agentic-AppSec/pulls?q=is%3Apr" target="_blank" rel="noopener noreferrer">Find a PR ↗</a></p>
           <button class="primary" type="submit" id="scan-button">Run security scan <span>↗</span></button>
         </form>
         <div class="divider"></div>
-        <label for="scan-id">Already have a scan ID?</label>
-        <div class="inline-input"><input id="scan-id" type="text" placeholder="Paste scan ID"><button type="button" id="load-button">Load</button></div>
+        <label for="scan-id">Scan ID <span class="optional">· Reopen a report</span></label>
+        <div class="inline-input"><input id="scan-id" type="text" autocomplete="off" spellcheck="false" aria-describedby="id-hint" placeholder="Paste a scan ID"><button type="button" id="load-button">Load</button></div>
+        <p class="hint" id="id-hint">Leave this blank for a new scan. AppSec fills it in when your scan starts.</p>
+        <div data-hosted hidden>
+          <button type="button" id="recent-button">Recent scans</button>
+          <div id="recent"></div>
+        </div>
         <p id="notice" class="notice" role="status" aria-live="polite"></p>
       </section>
 
       <section class="panel results" aria-labelledby="results-heading">
         <div class="panel-heading"><span class="step">02</span><h2 id="results-heading">Scan results</h2><span id="status" class="status">Ready</span></div>
-        <div id="empty" class="empty"><span class="empty-icon">⌁</span><h3>Your report will appear here</h3><p>Enter a repository and pull request to start.</p></div>
+        <div id="empty" class="empty">
+          <h3>Your first scan</h3>
+          <ol class="steps">
+            <li><strong>Choose a pull request on GitHub</strong>
+              <p>A pull request (PR) is a proposal to merge changes into a project. Open the repository’s <b>Pull requests</b> tab and choose one that changes code.</p>
+              <div class="url-example"><code>…/Agentic-AppSec/pull/<mark>2</mark></code><span aria-hidden="true">→</span><strong>Enter 2</strong></div>
+            </li>
+            <li><strong>Start the security check</strong>
+              <p>Paste your AppSec API token, check the repository and enter the PR number. Select <b>Run security scan</b>. The report updates here as the job runs.</p>
+            </li>
+            <li><strong>Save the scan ID</strong>
+              <p>GitHub gives each PR a number. AppSec gives each scan its own ID, so you can return to that exact report even after the code changes.</p>
+            </li>
+          </ol>
+          <a href="#guide">Learn how to read a report ↓</a>
+        </div>
         <div id="report" hidden>
           <div class="report-head"><div><span class="overline">PULL REQUEST</span><h3 id="report-title"></h3><p id="report-meta"></p></div><a id="pr-link" class="subtle-link" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a></div>
+          <div class="report-tools"><button id="copy-id" type="button">Copy scan ID</button><span id="copy-status" role="status"></span><a href="#guide">Report guide ↓</a></div>
           <div class="metrics"><div><strong id="finding-count">0</strong><span>Findings</span></div><div><strong id="file-count">0</strong><span>Files changed</span></div><div><strong id="scanner-count">0/3</strong><span>Scanners done</span></div></div>
           <h4>Scanner status</h4><div id="scanners" class="chips"></div>
           <h4>Findings</h4><div id="findings" class="finding-list"></div>
@@ -54,7 +77,44 @@
         </div>
       </section>
     </div>
-    <footer>Use only repositories you are authorized to scan. Reports are tied to a specific pull request head.</footer>
+    <section class="guide panel" id="guide" aria-labelledby="guide-title" tabindex="-1">
+      <div class="eyebrow">USER GUIDE</div>
+      <h2 id="guide-title">How to use Agentic AppSec</h2>
+      <details open>
+        <summary>What does the project check?</summary>
+        <p>AppSec stands for application security. Each scan looks at supported files changed in one pull request at a specific commit, a saved version of the code. Semgrep checks code patterns, Bandit checks Python, and Trivy checks supported configuration files.</p>
+        <p data-hosted hidden>Cloudflare hosts this dashboard and stores the reports. A GitHub Actions job runs the checks. Gemini can receive code excerpts to assess findings and suggest fixes. Docker tests proposed changes in isolation before a separate AI review. The job can take several minutes.</p>
+      </details>
+      <details>
+        <summary>Where do I find my PR number?</summary>
+        <p>A repository is the project on GitHub. Open its <strong>Pull requests</strong> tab and select a proposed change. The number follows the # next to the title and appears after <code>/pull/</code> in the address. For <code>/pull/2</code>, type <strong>2</strong> in <strong>Pull request number</strong>.</p>
+        <p data-hosted hidden>This dashboard is connected to <a href="https://github.com/Harsh-9110/Agentic-AppSec/pulls?q=is%3Apr" target="_blank" rel="noopener noreferrer">Harsh-9110/Agentic-AppSec ↗</a>. <a href="https://github.com/Harsh-9110/Agentic-AppSec/pull/2" target="_blank" rel="noopener noreferrer">PR #2 ↗</a> includes Python changes. <a href="https://github.com/Harsh-9110/Agentic-AppSec/pull/1" target="_blank" rel="noopener noreferrer">PR #1 ↗</a> changed only the README, so the scanners skipped it.</p>
+      </details>
+      <details>
+        <summary>What is a scan ID and how do I reopen a report?</summary>
+        <p>The scan ID is the long string of letters, numbers and dashes under the report title. Two scans of the same PR can have different IDs. Use <strong>Copy scan ID</strong> to save the one you need.</p>
+        <p>To return later, enter your API token, paste the ID into <strong>Scan ID</strong> and select <strong>Load</strong>. This retrieves the saved report without starting another job. If the PR has changed, run a new scan to check the latest code.</p>
+        <p data-hosted hidden>Lost the ID? Select <strong>Recent scans</strong> after entering your token. Choose a report by its PR number, status and time from the ten most recent jobs.</p>
+      </details>
+      <details>
+        <summary>How do I read the results?</summary>
+        <p><strong>Queued</strong> means the job is waiting to start. <strong>Running</strong> means it is in progress. <strong>Completed</strong> means processing finished. Check the scanner statuses and findings before deciding whether to merge.</p>
+        <p><strong>Partial</strong> means some work was skipped or incomplete. <strong>Failed</strong> means the scan could not finish successfully. Check which files and tools ran. A report with zero findings can still have gaps.</p>
+        <p>A <strong>finding</strong> is a possible issue. Start with the highest severity, then read the file name, line number and explanation. <strong>AI triage</strong> estimates whether the issue is genuine. Review the code yourself before acting on that assessment.</p>
+      </details>
+      <details>
+        <summary>What happens if a fix is proposed?</summary>
+        <p>Open <strong>View proposed diff</strong> to compare the original code with the proposed changes. Check the patch and review statuses. A suggestion can fail testing or require manual review.</p>
+        <p>When the status is <strong>Awaiting approval</strong>, an authorized reviewer can use a separate approval token to accept or reject the proposal. This records a decision only. Applying the patch and merging on GitHub remain manual steps. A <strong>Stale</strong> report refers to a PR that changed or closed.</p>
+      </details>
+      <details>
+        <summary>Which token do I need?</summary>
+        <p>Use the <strong>AppSec API token</strong> from the dashboard owner to run scans and read reports. Keep your GitHub password and model API key out of this form. If you see an access error, check that you pasted the scan token and that it is still current.</p>
+        <p>The <strong>approval token</strong> is a separate credential for the reviewer. Enter it only when deciding on a pending fix. Keep both tokens out of screenshots, issues and pull requests.</p>
+      </details>
+      <a class="back" href="#scan-heading">Back to the scan form ↑</a>
+    </section>
+    <footer>Only scan repositories you have permission to review.</footer>
   </main>
 </body>
 </html>
