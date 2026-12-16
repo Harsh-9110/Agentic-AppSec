@@ -73,6 +73,12 @@
           <h4>Findings</h4><div id="findings" class="finding-list"></div>
           <div class="analysis-grid"><div><h4>AI triage</h4><p id="triage-state">Waiting for scan</p></div><div><h4>Patch proposals</h4><p id="fix-state">Waiting for scan</p></div><div><h4>Review</h4><p id="review-state">Waiting for scan</p></div></div>
           <section id="approval" class="approval" hidden><h4>Human approval required</h4><p>Review the proposed patch before deciding. Approval does not commit or merge code.</p><p id="approval-digest" class="digest"></p><label for="approval-token">Your separate approval token</label><input id="approval-token" type="password" autocomplete="off" spellcheck="false"><div class="approval-actions"><button type="button" id="approve-button">Approve</button><button type="button" id="reject-button">Reject</button></div></section>
+          <section class="approval" id="publication" hidden>
+            <h4>Approved for local publication</h4>
+            <p>The owner can now run <strong>Publish approved AppSec fix.cmd</strong> on the configured laptop. Select this report, compare the diff and digest, then type <strong>PUSH</strong> to create a new branch. The original PR must still be open at the reviewed commit.</p>
+            <p class="digest" id="publish-digest"></p>
+            <a href="https://github.com/Harsh-9110/Agentic-AppSec/blob/main/docs/approved-publication.md" target="_blank" rel="noreferrer">Publisher instructions ↗</a>
+          </section>
           <details><summary>Complete JSON report</summary><pre id="raw-report"></pre></details>
         </div>
       </section>

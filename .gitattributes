@@ -1,0 +1,4 @@
+# These fixtures are bound to SHA-256 hashes of their exact bytes.
+evals/fixtures/python/*.py text eol=lf
+evals/fixtures/java/*.java text eol=lf
+tests/fixtures/fixer_demo/security_target.py text eol=lf

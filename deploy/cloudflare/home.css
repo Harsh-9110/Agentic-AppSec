@@ -19,7 +19,24 @@ header,main{width:calc(100% - 64px)}
 .brand b{color:#8ddcff;margin-left:4px}.brand img{margin-right:10px}
 nav{gap:22px}nav a{color:#b5c6e1}
 main{max-width:860px;margin:auto;padding-bottom:72px}
-.hero{text-align:center;padding:70px 0 36px}
+.hero{text-align:center;padding:48px 0 32px}
+.choices,.flow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.hero .choices{justify-content:center;margin:23px 0 15px;gap:22px}
+.hero a.main{display:inline-block;border-radius:10px;text-decoration:none}
+.hero p.scope{font-size:12px}
+.demo-badge,.file{color:#87dfef;font-size:12px;letter-spacing:.03em}
+.demo-badge{background:#1a3447;padding:5px 10px;border-radius:8px}
+.flow{gap:6px;margin:20px 0 0}
+.flow button{flex:auto;white-space:nowrap}
+.flow button[aria-pressed=true]{border-color:#79d8f9;color:#a5edff;background:#1e435d}
+.step-content{background:#0b1527;border:1px solid #293d59;border-radius:12px;margin:12px 0 18px;padding:20px;min-height:174px}
+.step-content h3{margin-top:7px}
+.sample-diff{overflow:auto;line-height:1.6;font-size:13px}
+.sample-diff span{color:#94efbe}.sample-diff del{color:#ffb2b9;text-decoration:none}
+.public-review{padding:28px 0;text-align:center}
+.public-review p{max-width:610px;margin:10px auto;font-size:14px}
+.public-review form{margin-top:20px}
+.walkthrough,.public-review{scroll-margin-top:20px}
 .tag{justify-content:center;gap:9px;color:#8cdef8;font-size:12px;font-weight:650;letter-spacing:.13em;text-transform:uppercase}
 .tag span{width:7px;height:7px;border-radius:50%;background:#71e4c4;box-shadow:0 0 12px #65fdd68a}
 h1,h2,h3,p{margin:0}

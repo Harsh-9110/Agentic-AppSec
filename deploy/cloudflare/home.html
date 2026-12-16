@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>Agentic AppSec · GitHub review</title>
+  <title>Agentic AppSec Copilot</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/home.css">
   <script type="module" src="/assets/home.mjs"></script>
@@ -12,18 +12,72 @@
 <body>
   <header>
     <a class="brand" href="/"><img src="/assets/favicon.svg" width="35" height="35" alt="">Agentic <b>AppSec</b></a>
-    <nav><a href="#help">How it works</a><a href="/owner/">Owner tools ↗</a></nav>
+    <nav><a href="#public">Public checks</a><a href="https://github.com/Harsh-9110/Agentic-AppSec" rel="noreferrer" target="_blank">GitHub ↗</a></nav>
   </header>
   <main>
     <section class="hero">
-      <div class="tag"><span></span> Public GitHub review</div>
-      <h1>Paste a link. <em>Review the checks.</em></h1>
-      <p>See which GitHub checks passed, which need attention and what to do next. Start with a public repository or pull request.</p>
+      <div class="tag">Pull request security</div>
+      <h1>Agentic <em>AppSec Copilot</em></h1>
+      <p>Review changed files, investigate findings and test proposed fixes in Docker. A human decides which patches can move forward.</p>
+      <div class="choices">
+        <a class="main" href="/owner/">Open Copilot →</a>
+        <a href="#sample">Explore the sample ↓</a>
+      </div>
+      <p class="scope">Connected repository · Harsh-9110/Agentic-AppSec · Owner access</p>
+    </section>
+    <section class="card walkthrough" id="sample" aria-label="Example review">
+      <div class="row"><h2>Review a Python fix</h2><span class="demo-badge">Sample walkthrough</span></div>
+      <p>Follow the project's test case through five LangGraph stages. This example uses a recorded finding and an authored patch. It runs locally in the page and cannot change a repository.</p>
+      <div class="flow" role="group" aria-label="Workflow stages">
+        <button aria-pressed="true" data-step="0">01 Scan</button>
+        <button aria-pressed="false" data-step="1">02 Triage</button>
+        <button aria-pressed="false" data-step="2">03 Fix</button>
+        <button aria-pressed="false" data-step="3">04 Review</button>
+        <button aria-pressed="false" data-step="4">05 Approval</button>
+      </div>
+      <div class="step-content" aria-live="polite">
+        <article>
+          <div class="file">security_target.py · Line 3</div>
+          <h3>Dynamic evaluation of user input</h3>
+          <p>A signed pull request event can start the FastAPI workflow. It retrieves changed files at a specific commit and runs the applicable Semgrep, Bandit and Trivy checks. Here the sample Semgrep finding flags a parser that evaluates Python expressions.</p>
+        </article>
+        <article hidden>
+          <div class="file">ChromaDB · CWE-95 · OWASP A05:2025</div>
+          <h3>Determine what the parser should accept</h3>
+          <p>The parser should read literal values such as lists. Evaluating arbitrary expressions gives it more power than needed. The triage agent retrieves relevant guidance and returns a structured verdict, confidence and references for validation.</p>
+        </article>
+        <article hidden>
+          <div class="file">Proposed change · Python</div>
+          <h3>Restrict the parser to literal values</h3>
+          <pre class="sample-diff"><span>+ import ast</span>
+  def parse_user_value(value):
+<del>-     return eval(value)</del>
+<span>+     return ast.literal_eval(value)</span></pre>
+          <p>The fixture checks that literal lists still work and arithmetic expressions are rejected. Docker runs the regression checks before and after the change, then repeats the scan.</p>
+        </article>
+        <article hidden>
+          <div class="file">Docker verification · Independent review</div>
+          <h3>Passing tests are only one part of review</h3>
+          <p>Docker verified the supplied patch. Semgrep and Bandit completed the rescan. Trivy skipped the Python-only fixture. The first independent review lacked valid references and was blocked. After the citation instructions were clarified, a later review cited CWE-95 and accepted the change.</p>
+        </article>
+        <article hidden>
+          <div class="file">Human decision · Practice only</div>
+          <h3>Would you approve this change?</h3>
+          <p>The sample reached a human approval checkpoint. A real approval binds the patch to the exact source commit. The local publisher checks those bytes again before offering to create a separate branch.</p>
+          <div class="choices"><button id="return-review">Request changes</button><button id="try-approve">Approve sample</button></div>
+          <p id="practice" role="status"></p>
+        </article>
+      </div>
+      <div class="row"><a href="https://github.com/Harsh-9110/Agentic-AppSec/tree/main/tests/fixtures/fixer_demo" target="_blank" rel="noreferrer">View sample files ↗</a><button id="next-step">Next stage →</button></div>
+    </section>
+    <section class="public-review" id="public">
+      <h2>Check a public GitHub link</h2>
+      <p>Read existing GitHub check results for any public repository or pull request. This shortcut does not run Copilot’s source scanner.</p>
       <form id="review-form">
         <div class="entry">
           <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 8v8M17 8v2a3 3 0 0 1-3 3h-4a3 3 0 0 0-3 3"/><circle cx="7" cy="5" r="2.5"/><circle cx="7" cy="19" r="2.5"/><circle cx="17" cy="5" r="2.5"/></g></svg>
           <input id="link" aria-label="Public GitHub repository or pull request link" type="text" placeholder="https://github.com/owner/repository" autocomplete="off" autocapitalize="none" spellcheck="false" required maxlength="500">
-          <button class="main" id="start">Review repo <span>→</span></button>
+          <button class="main" id="start">View checks <span>→</span></button>
         </div>
         <div class="under"><button type="button" class="plain" id="example">Try an example ↗</button><span>Free · No sign-in required</span></div>
         <div id="notice" role="status"></div>
@@ -47,7 +101,11 @@
     </section>
     <section id="help">
       <h2>How it works</h2>
-      <details open><summary>Which code version does it review?</summary>
+      <details open><summary>How do I run the full workflow?</summary>
+        <p>Open <a href="/owner/">Copilot</a> and enter the owner scan token. Choose a pull request by title or keep the newest selection. The connected repository supplies the changed files. The hosted job uses Gemini, ChromaDB, LangGraph and Docker. It stores the report and approval in Cloudflare D1.</p>
+        <p>The Python service supports FastAPI webhooks, persistent SQLite checkpoints, Claude and optional redacted Langfuse tracing. The hosted Worker uses GitHub Actions and temporary runner storage. A hosted approval records the decision in D1.</p>
+      </details>
+      <details><summary>Which code version does the public link review?</summary>
         <p>A repository link uses the latest commit on its default branch, even if there are no pull requests. A pull request is a proposed change. Pasting its link selects that change automatically.</p>
       </details>
       <details><summary>What do the results mean?</summary>

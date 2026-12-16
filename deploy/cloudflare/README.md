@@ -1,6 +1,8 @@
 # Hosted AppSec dashboard
 
-Open [the public dashboard](https://agentic-appsec.harsh-dev.workers.dev) and paste a public GitHub repository link or a pull request link. Repository links select the current default branch commit automatically. The browser reads GitHub's existing check runs and commit statuses directly, with no credentials. A missing result does not mean the code is safe.
+The main page introduces the five-stage Copilot workflow and a synthetic exercise. [Open Copilot](https://agentic-appsec.harsh-dev.workers.dev/owner/) for the connected repository. See [approved publication](../../docs/approved-publication.md) for the separate owner-operated Git step.
+
+Open [the public checks section](https://agentic-appsec.harsh-dev.workers.dev/#public) and paste a public GitHub repository link or a pull request link. Repository links select the current default branch commit automatically. The browser reads GitHub's existing check runs and commit statuses directly, with no credentials. A missing result does not mean the code is safe.
 
 The browser keeps up to ten reports for 24 hours, removes expired entries on use and allows manual clearing or JSON download. Optional Gemini explanations send only check totals and a completeness flag to the Worker. The shared allowance is one request per minute and twelve per UTC day. D1 keeps one counter for this feature. The public page cannot start source scans or access owner reports.
 

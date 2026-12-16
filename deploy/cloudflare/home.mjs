@@ -1,6 +1,26 @@
 import {review,counts,example,historyKey,readHistory,saveHistory,retention} from './review.mjs';
 
 const $=id=>document.getElementById(id);
+const steps=[...document.querySelectorAll('[data-step]')];
+const stages=[...document.querySelectorAll('.step-content article')];
+let stage=0;
+function selectStep(index) {
+  stage=index;
+  steps.forEach((step,i)=>{
+    step.setAttribute('aria-pressed',String(i===stage));
+    stages[i].hidden=i!==stage;
+  });
+  $('next-step').textContent=stage===steps.length-1?'Start over':'Next stage →';
+  $('practice').textContent='';
+}
+steps.forEach((step,i)=>step.addEventListener('click',()=>selectStep(i)));
+$('next-step').addEventListener('click',()=>selectStep((stage+1)%steps.length));
+$('return-review').addEventListener('click',()=>{
+  $('practice').textContent='Sample rejected. A revised patch would need fresh verification and independent review.';
+});
+$('try-approve').addEventListener('click',()=>{
+  $('practice').textContent='Sample approved in this page only. A real fix would now be eligible for a separate push confirmation. Nothing was sent to GitHub.';
+});
 const el=(name,text,cls='')=>{
   const node=document.createElement(name);
   node.className=cls;

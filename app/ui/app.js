@@ -97,6 +97,19 @@
         const summary = document.createElement('p');
         summary.textContent = `Patch: ${fix.status}${review ? ' · independent review: ' + review.status : ''}`;
         card.append(summary);
+        const verification = fix.attempts?.at(-1)?.verification;
+        if (verification) {
+          const evidence = document.createElement('p');
+          evidence.textContent = `Docker · original ${verification.baseline?.status || 'unavailable'} · patched ${verification.candidate?.status || 'unavailable'} · rescan ${verification.rescan?.status || 'unavailable'}`;
+          card.append(evidence);
+        }
+        if (review?.decision?.evidence_ids?.length || review?.reason_codes?.length) {
+          const rationale = document.createElement('p');
+          rationale.textContent = review.reason_codes?.length
+            ? 'Review stopped · ' + review.reason_codes.map(value => value.replaceAll('_',' ')).join(', ')
+            : 'Review references · ' + review.decision.evidence_ids.join(', ');
+          card.append(rationale);
+        }
         const patch = fix.attempts?.at(-1)?.patch;
         if (patch?.diff) {
           const details = document.createElement('details');
@@ -124,6 +137,8 @@
     $('review-state').textContent = stageText(report?.review, 'Review');
     const approval = report?.approval;
     $('approval').hidden = !(approval && approval.status === 'pending');
+    $('publication').hidden = !(hosted && job.status === 'approved' && approval?.status === 'approved');
+    $('publish-digest').textContent = $('publication').hidden ? '' : approval.artifact_digest;
     $('approval-digest').textContent = approval ? `Artifact digest: ${approval.artifact_digest}` : '';
     $('raw-report').textContent = JSON.stringify(job, null, 2);
   }
