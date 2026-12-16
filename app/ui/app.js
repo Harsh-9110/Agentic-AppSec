@@ -3,7 +3,8 @@
   const $ = (id) => document.getElementById(id);
   let currentId = '';
   let pollTimer = null;
-  const terminal = new Set(['completed', 'partial', 'failed', 'approved', 'rejected', 'stale']);
+  const terminal = new Set(['completed', 'partial', 'failed', 'approved', 'rejected', 'stale', 'awaiting_approval']);
+  let revision = 0;
 
   function notice(message, error = false) {
     $('notice').textContent = message;
@@ -56,7 +57,7 @@
     $('scanner-count').textContent = `${(report?.results || []).filter((x) => x.status === 'completed').length}/3`;
     $('scanners').replaceChildren();
     for (const scanner of report?.results || []) addChip($('scanners'), `${scanner.scanner}: ${scanner.status}`, scanner.status);
-    if (!report?.results?.length) addChip($('scanners'), 'Waiting for scanners');
+    if (!report?.results?.length) addChip($('scanners'), job.error || 'Waiting for scanners');
     $('findings').replaceChildren();
     const triageById = new Map((report?.triage?.outcomes || []).map((item) => [item.finding_id, item]));
     const fixById = new Map((report?.fixes?.outcomes || []).map((item) => [item.finding_id, item]));
@@ -105,7 +106,7 @@
     if (!report?.findings?.length) {
       const message = document.createElement('p');
       message.className = 'muted';
-      message.textContent = report ? 'No findings reported. Check scanner status above before treating this as a clean scan.' : 'Waiting for results.';
+      message.textContent = report ? 'No findings reported. Check scanner status above before treating this as a clean scan.' : job.error || 'Waiting for results.';
       $('findings').append(message);
     }
     $('triage-state').textContent = stageText(report?.triage, 'AI triage');
@@ -117,13 +118,35 @@
     $('raw-report').textContent = JSON.stringify(job, null, 2);
   }
   async function load(id) {
+    const version = ++revision;
     clearTimeout(pollTimer);
-    currentId = id.trim();
-    if (!currentId) throw new Error('Enter a scan ID.');
-    const job = await request(`/api/v1/scans/${encodeURIComponent(currentId)}`);
+    const target = id.trim();
+    if (!target) throw new Error('Enter a scan ID.');
+    const job = await request(`/api/v1/scans/${encodeURIComponent(target)}`);
+    if (version !== revision) return;
+    if (currentId !== target) $('approval-token').value = '';
+    currentId = target;
     render(job);
-    if (!terminal.has(job.status)) pollTimer = setTimeout(() => load(currentId).catch((error) => notice(error.message, true)), 3000);
+    if (job.error) notice(job.error, true);
+    else if (terminal.has(job.status)) notice('Report loaded.');
+    else if ($('recent-button')) notice(job.status === 'queued' ? 'Preparing the GitHub runner. This can take a few minutes.' : 'Scan running. Results update automatically.');
+    if (!terminal.has(job.status)) pollTimer = setTimeout(() => load(currentId).catch((error) => notice(error.message, true)), 8000);
   }
+  $('recent-button')?.addEventListener('click', async () => {
+    const recent = $('recent');
+    recent.replaceChildren();
+    try {
+      const rows = await request('/api/v1/scans');
+      if (!rows.length) notice('No scans yet.');
+      for (const row of rows) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = `PR #${row.pr} · ${row.status.replaceAll('_', ' ')} · ${new Date(row.created).toLocaleString()}`;
+        button.addEventListener('click', () => load(row.id).catch(error => notice(error.message, true)));
+        recent.append(button);
+      }
+    } catch (error) { notice(error.message, true); }
+  });
   $('scan-form').addEventListener('submit', async (event) => {
     event.preventDefault();
     $('scan-button').disabled = true;
