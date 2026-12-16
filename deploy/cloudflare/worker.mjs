@@ -117,8 +117,44 @@ async function decide(req,env,row) {
   return json(approval);
 }
 
+// The public page can ask about bounded numeric totals only. It cannot use
+// the private scan API, inspect job records, or supply a prompt or model.
+async function explain(req,env) {
+  need(req.headers.get('Origin')===new URL(req.url).origin &&
+    req.headers.get('Content-Type')?.split(';')[0]==='application/json',403,'Use the dashboard.');
+  const data=await body(req,200);
+  const fields=['passed','attention','pending','skipped','security'];
+  need(data && Object.keys(data).length===6 && typeof data.partial==='boolean' &&
+    fields.every(k=>Number.isInteger(data[k]) && data[k]>=0 && data[k]<=200),400,'Invalid totals.');
+  const total=data.passed+data.attention+data.pending+data.skipped;
+  need(total<=200 && data.security<=total,400,'Invalid totals.');
+  need(env.GEMINI_API_KEY,503,'Explanation unavailable.');
+  const now=Date.now(), day=Math.floor(now/86400000);
+  const slot=await env.DB.prepare(`INSERT INTO explanation_budget(id,day,used,last_call)
+    VALUES(1,?,1,?) ON CONFLICT(id) DO UPDATE SET
+    day=excluded.day,used=CASE WHEN day=excluded.day THEN used+1 ELSE 1 END,
+    last_call=excluded.last_call WHERE last_call<=? AND (day<>excluded.day OR used<12)
+    RETURNING used`).bind(day,now,now-60000).first();
+  need(slot,429,'Free explanation limit reached.');
+  const prompt='In plain English explain these GitHub check totals to a beginner. Use at most three short sentences, no Markdown. Suggest one next step. Mention if no checks have security-related names. The checks were previously published. Make no claims about stability or safety. Never say no action is needed, guess a failure cause or invent tools. '+
+    'Passed '+data.passed+', failed or interrupted '+data.attention+', pending '+data.pending+
+    ', skipped or neutral '+data.skipped+', checks with security-related names '+data.security+
+    ', incomplete data '+data.partial+'.';
+  const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{
+    method:'POST',redirect:'manual',headers:{'Content-Type':'application/json','x-goog-api-key':env.GEMINI_API_KEY},
+    body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{maxOutputTokens:512}}),
+    signal:AbortSignal.timeout(25000),
+  });
+  need(res.ok,503,'Explanation unavailable.');
+  const parts=(await res.json()).candidates?.[0]?.content?.parts;
+  const explanation=parts?.filter(p=>!p.thought).map(p=>p.text).join(' ').trim();
+  need(explanation,503,'Explanation unavailable.');
+  return json({explanation:explanation.slice(0,1200)});
+}
+
 async function route(req,env) {
   const path=new URL(req.url).pathname, method=req.method;
+  if(path==='/api/public/explain' && method==='POST') return explain(req,env);
   const ready=Boolean(env.API_TOKEN && env.APPROVAL_TOKEN && env.DISPATCH_TOKEN && env.GEMINI_API_KEY);
   if(path==='/healthz') {
     await env.DB.prepare('SELECT id FROM scans LIMIT 1').first();
@@ -155,6 +191,10 @@ async function route(req,env) {
   }
   const decision=op==='approval' && method==='POST';
   need(equal(token,decision?env.APPROVAL_TOKEN:env.API_TOKEN),401,'Invalid access token.');
+  if(path==='/api/v1/pulls' && method==='GET') {
+    const pulls=await github(env,'/pulls?state=all&sort=created&direction=desc&per_page=30');
+    return json(pulls.map(({number,title,state})=>({number,title,state})));
+  }
   if(path===ROOT && method==='POST') return enqueue(req,env);
   if(path===ROOT && method==='GET') {
     const rows=await env.DB.prepare("SELECT id,pr,status,created FROM scans ORDER BY created DESC LIMIT 10").all();

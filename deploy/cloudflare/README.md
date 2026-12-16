@@ -1,6 +1,10 @@
 # Hosted AppSec dashboard
 
-Open [the dashboard](https://agentic-appsec.harsh-dev.workers.dev), enter the scan token and choose a pull request in Harsh-9110/Agentic-AppSec. Recent scans loads the ten most recent jobs. A scan with skipped files can be partial even when every service worked. Only a separate approval token can record a decision on a pending patch. An approval never commits or merges code.
+Open [the public dashboard](https://agentic-appsec.harsh-dev.workers.dev) and paste a public GitHub repository link or a pull request link. Repository links select the current default branch commit automatically. The browser reads GitHub's existing check runs and commit statuses directly, with no credentials. A missing result does not mean the code is safe.
+
+The browser keeps up to ten reports for 24 hours, removes expired entries on use and allows manual clearing or JSON download. Optional Gemini explanations send only check totals and a completeness flag to the Worker. The shared allowance is one request per minute and twelve per UTC day. D1 keeps one counter for this feature. The public page cannot start source scans or access owner reports.
+
+For the existing source scan workflow, open [owner tools](https://agentic-appsec.harsh-dev.workers.dev/owner/), enter the owner scan token and choose a pull request by title in Harsh-9110/Agentic-AppSec. The newest of up to 30 recent pull requests is selected automatically. Recent scans loads the ten most recent private jobs. Only a separate approval token can record a decision on a pending patch. An approval never commits or merges code.
 
 ## Deployment
 
@@ -11,6 +15,8 @@ Run these commands from the repository root after authenticating Wrangler to the
 ```sh
 node deploy/cloudflare/worker.test.mjs
 node deploy/cloudflare/build.mjs
+node deploy/cloudflare/dashboard.test.mjs
+node deploy/cloudflare/public.test.mjs
 npx wrangler d1 execute agentic-appsec-db --remote --file deploy/cloudflare/schema.sql --config deploy/cloudflare/wrangler.toml
 npx wrangler deploy --keep-vars --config deploy/cloudflare/wrangler.toml
 ```

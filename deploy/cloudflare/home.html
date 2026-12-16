@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Agentic AppSec · GitHub review</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/home.css">
+  <script type="module" src="/assets/home.mjs"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/"><img src="/assets/favicon.svg" width="35" height="35" alt="">Agentic <b>AppSec</b></a>
+    <nav><a href="#help">How it works</a><a href="/owner/">Owner tools ↗</a></nav>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="tag"><span></span> Public GitHub review</div>
+      <h1>Paste a link. <em>Review the checks.</em></h1>
+      <p>See which GitHub checks passed, which need attention and what to do next. Start with a public repository or pull request.</p>
+      <form id="review-form">
+        <div class="entry">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 8v8M17 8v2a3 3 0 0 1-3 3h-4a3 3 0 0 0-3 3"/><circle cx="7" cy="5" r="2.5"/><circle cx="7" cy="19" r="2.5"/><circle cx="17" cy="5" r="2.5"/></g></svg>
+          <input id="link" aria-label="Public GitHub repository or pull request link" type="text" placeholder="https://github.com/owner/repository" autocomplete="off" autocapitalize="none" spellcheck="false" required maxlength="500">
+          <button class="main" id="start">Review repo <span>→</span></button>
+        </div>
+        <div class="under"><button type="button" class="plain" id="example">Try an example ↗</button><span>Free · No sign-in required</span></div>
+        <div id="notice" role="status"></div>
+      </form>
+    </section>
+    <section class="card" id="report" hidden aria-labelledby="project">
+      <div class="row"><h2 id="project"></h2><a id="source" target="_blank" rel="noreferrer">Open on GitHub ↗</a></div>
+      <p id="meta"></p>
+      <div class="metrics" id="metrics"></div>
+      <h3 id="summary"></h3>
+      <p id="detail"></p>
+      <div id="check-list"></div>
+      <div id="ai-result" role="status" hidden></div>
+      <div class="row actions"><button id="explain">Explain with Gemini</button><button id="refresh">Check again</button><button id="download">Save report ↓</button></div>
+      <p class="small">Gemini receives check totals and whether results were complete. Shared free limit of one request per minute and 12 per day.</p>
+    </section>
+    <section class="card history">
+      <div class="row"><h2>Recent reports</h2><button id="clear" class="plain" hidden>Clear history</button></div>
+      <p id="history-hint">Up to 10 reports stay in this browser for 24 hours.</p>
+      <div id="history"></div>
+    </section>
+    <section id="help">
+      <h2>How it works</h2>
+      <details open><summary>Which code version does it review?</summary>
+        <p>A repository link uses the latest commit on its default branch, even if there are no pull requests. A pull request is a proposed change. Pasting its link selects that change automatically.</p>
+      </details>
+      <details><summary>What do the results mean?</summary>
+        <p>This page reads results already published on GitHub, including tests and security checks. The report highlights common security tool names. Open the commit on GitHub to see the full logs. Missing checks or green results cannot guarantee safe code.</p>
+        <p>The <a href="/owner/">owner dashboard</a> can start a new source scan, review AI fixes and verify patches in Docker for the connected repository. Those tools require owner access.</p>
+      </details>
+      <details><summary>Where does my data go?</summary>
+        <p>Your browser asks GitHub for public results. The last 10 reports are saved on this device for 24 hours and expired entries are removed on use. Clear history removes these local copies. Anyone using this browser profile may see them.</p>
+        <p>Choose <strong>Explain with Gemini</strong> to share only the totals through our server. The link, code and check names stay out of that request. Downloaded reports stay on your device until you delete them.</p>
+      </details>
+    </section>
+  </main>
+</body>
+</html>

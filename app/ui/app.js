@@ -177,13 +177,40 @@
       }
     } catch (error) { notice(error.message, true); }
   });
+  const picker = $('pr-number');
+  let pullRequest;
+  if (hosted) {
+    $('token').addEventListener('input', () => {
+      pullRequest = null;
+      picker.replaceChildren(new Option('Latest pull request', ''));
+    });
+    $('token').addEventListener('change', () => {
+      if ($('token').value.trim()) loadPulls().catch(error => notice(error.message, true));
+    });
+  }
+  function loadPulls() {
+    if (pullRequest) return pullRequest;
+    const pending = request('/api/v1/pulls').then(rows => {
+      if (pending !== pullRequest) return;
+      if (!rows.length) throw new Error('This repository has no pull requests yet.');
+      picker.replaceChildren(...rows.map(row =>
+        new Option(`#${row.number} · ${row.title} (${row.state})`, String(row.number))));
+      notice('Latest pull request selected. Check the title before starting.');
+    }).catch(error => {
+      if (pending === pullRequest) { pullRequest = null; throw error; }
+    });
+    pullRequest = pending;
+    return pending;
+  }
   $('scan-form').addEventListener('submit', async (event) => {
     event.preventDefault();
     $('scan-button').disabled = true;
     notice('Queueing scan…');
     try {
       const repository = $('repository').value.trim();
+      if (hosted) await loadPulls();
       const pr_number = Number($('pr-number').value);
+      if (!pr_number) throw new Error('Choose a pull request.');
       const accepted = await request('/api/v1/scans', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ repository, pr_number }),
