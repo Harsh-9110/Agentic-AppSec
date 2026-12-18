@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Repository reports · Agentic AppSec</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/home.css">
+  <link rel="stylesheet" href="/assets/reports.css">
+  <script type="module" src="/assets/reports.mjs"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/"><img src="/assets/favicon.svg" width="35" height="35" alt="">Agentic <b>AppSec</b></a>
+    <nav><a href="/owner/">Connected PR scans ↗</a><a href="/">Overview</a></nav>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="tag">Local report review</div>
+      <h1>Repository <em>reports</em></h1>
+      <p>Review existing findings from projects you manage. Files stay in this browser tab. Opening a report does not start a new scan.</p>
+    </section>
+    <form class="card" id="load-report" autocomplete="off">
+      <label for="repo">GitHub repository</label>
+      <input id="repo" required maxlength="350" spellcheck="false" placeholder="https://github.com/owner/project">
+      <label for="file">SARIF 2.1.0 or GitHub code scanning alerts JSON</label>
+      <input id="file" type="file" accept=".sarif,.json,.sarif.json" required>
+      <div class="row"><button type="submit" class="main">Open report →</button><span>5 MB · Up to 5,000 results</span></div>
+      <p id="message" role="status"></p>
+    </form>
+    <section class="card" id="loaded" hidden>
+      <div class="row"><h2>Imported findings</h2><button id="forget">Clear all</button></div>
+      <label for="repo-list">Switch repository</label><select id="repo-list"></select>
+      <p id="origin"></p>
+      <div class="filters">
+        <input id="filter-text" placeholder="Filter by file, tool, rule or text" aria-label="Filter results">
+        <select id="level" aria-label="Security severity">
+          <option value="">All severities</option>
+          <option value="critical">Critical</option><option value="high">High</option><option value="medium">Medium</option>
+          <option value="low">Low</option><option value="note">Note</option><option value="unknown">Unspecified</option>
+        </select>
+      </div>
+      <p id="report-summary" role="status"></p>
+      <div id="report-list"></div>
+    </section>
+    <details open><summary>How to use this page</summary>
+      <p>Choose a report already produced by your project's security tools. Enter its repository link and select the file. Repeat for up to five repositories. Opening another report with the same label replaces the previous one.</p>
+      <p>The reader shows SARIF results or open GitHub code scanning alerts. It displays up to 100 matches at a time. Filter by name or severity to narrow the list. Unspecified means an explicit security rating was unavailable.</p>
+      <p>Use Clear all, reload or close the tab to discard the local results. For verified fixes and owner approvals, use <a href="/owner/">the connected repository</a>.</p>
+    </details>
+  </main>
+</body>
+</html>
