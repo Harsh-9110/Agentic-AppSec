@@ -10,6 +10,8 @@ For the existing source scan workflow, open [owner tools](https://agentic-appsec
 
 ## Deployment
 
+Use [repository reports](https://agentic-appsec.harsh-dev.workers.dev/reports/) for existing security findings from other projects. Select an exported SARIF 2.1.0 file or a JSON array of GitHub code scanning alerts. The browser checks repository metadata when present, labels unbound reports, and keeps up to five reports in memory until refresh or clearing. Only open GitHub alerts are listed. Reports are limited to 5 MB and 5,000 displayed input results. These files never enter the approval workflow. The connected scan job and publisher still require the configured repository.
+
 Use Node 24, Wrangler 4, Workers Free, D1 and the standard GitHub-hosted Linux runner for this public repository. Keep the Gemini project on its free tier. Free quotas can interrupt scans. The runner limits AI triage to five findings and patch attempts to two findings per scan. Source excerpts can be sent to Gemini for analysis. Keep the repository public and never submit secrets.
 
 Run these commands from the repository root after authenticating Wrangler to the account that owns this Worker.
@@ -19,6 +21,7 @@ node deploy/cloudflare/worker.test.mjs
 node deploy/cloudflare/build.mjs
 node deploy/cloudflare/dashboard.test.mjs
 node deploy/cloudflare/public.test.mjs
+node deploy/cloudflare/reports.test.mjs
 npx wrangler d1 execute agentic-appsec-db --remote --file deploy/cloudflare/schema.sql --config deploy/cloudflare/wrangler.toml
 npx wrangler deploy --keep-vars --config deploy/cloudflare/wrangler.toml
 ```

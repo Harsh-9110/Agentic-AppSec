@@ -2,7 +2,9 @@ import {mkdir, copyFile, readFile, writeFile} from 'node:fs/promises';
 const here = path => new URL(path, import.meta.url);
 await mkdir(here('dist/assets/'), {recursive:true});
 await mkdir(here('dist/owner/'), {recursive:true});
-for (const name of ['home.mjs','review.mjs','home.css']) {
+await mkdir(here('dist/reports/'), {recursive:true});
+await copyFile(here('reports.html'),here('dist/reports/index.html'));
+for (const name of ['home.mjs','review.mjs','home.css','reports.mjs','reports.css']) {
   await copyFile(here(name),here('dist/assets/'+name));
 }
 await copyFile(here('home.html'),here('dist/index.html'));
@@ -14,6 +16,7 @@ await writeFile(here('dist/owner/index.html'),html
   .replace('<title>Agentic AppSec</title>', '<title>Owner tools · Agentic AppSec</title>')
   .replace('<a class="subtle-link" href="/docs">API docs ↗</a>', '<a class="subtle-link" href="/">Overview ↗</a>')
   .replace('id="repository"', 'id="repository" readonly')
+  .replace('<label for="pr-number">', '<p class="hint">Other repository? <a href="/reports/">Open an existing security report ↗</a></p><label for="pr-number">')
   .replace(/<label for="pr-number">[\s\S]*?(?=<button class="primary")/,
     `<label for="pr-number">Pull request</label>
           <select id="pr-number" aria-describedby="pr-hint"><option value="">Latest pull request</option></select>
@@ -32,4 +35,6 @@ await writeFile(here('dist/_headers'), `/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Cache-Control: no-cache
+/reports/*
+  Content-Security-Policy: default-src 'self'; connect-src 'none'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'
 `);

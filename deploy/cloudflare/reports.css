@@ -1,0 +1,19 @@
+.hero{padding:36px 0 20px}
+.hero h1{font-size:clamp(34px,6vw,48px)}
+form.card{margin:0 0 24px;max-width:none}
+label{display:block;font-size:14px;margin-bottom:8px;font-weight:650}
+input,select{display:block;width:100%;margin:0 0 20px;padding:12px 14px;border:1px solid #425571;border-radius:10px;color:#e2efff;background:#0c1628;font-size:15px;min-width:0}
+input:focus,select:focus{outline:2px solid #8dddfc}
+select{font:inherit}
+input::file-selector-button{border:none;border-radius:6px;background:#234161;color:#cceaff;padding:6px 11px;margin-right:12px}
+#loaded label{margin-top:20px}
+#message:empty{display:none}
+#message,#origin{color:#a4dffc}
+.row span,.issue code{font-size:13px;color:#a1b1c9}
+.filters{display:grid;grid-template-columns:1fr minmax(130px,28%);gap:12px;margin-top:22px}
+.filters>*{margin:0}
+.issue{border-top:1px solid #ffffff19;padding:16px 0;overflow-wrap:anywhere}
+.level{display:inline-block;margin-right:10px;font-size:12px;color:#a3c7ed;text-transform:uppercase}
+.level.medium{color:#ffcf86}
+.level.high,.level.critical{color:#fda9b8}
+@media(max-width:560px){.filters{grid-template-columns:1fr}}
